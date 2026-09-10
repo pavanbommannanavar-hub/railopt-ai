@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -5%, rgba(63,214,122,0.06), transparent 60%),
+    radial-gradient(ellipse 700px 400px at 100% 10%, rgba(242,169,59,0.05), transparent 55%),
+    #0a0f0d;
+  color: #e7efe9;
+  font-family: 'Inter', sans-serif;
+}
+
+::selection { background: rgba(63,214,122,0.3); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0a0f0d; }
+::-webkit-scrollbar-thumb { background: #22322b; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: #2c4237; }
+
+.rail-panel {
+  background: linear-gradient(180deg, #121a17 0%, #0f1613 100%);
+  border: 1px solid #1e2b25;
+  border-radius: 10px;
+}
+
+.rail-grid-bg {
+  background-image:
+    linear-gradient(rgba(63,214,122,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(63,214,122,0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.blink-dot {
+  animation: blink 1.6s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.scanline-sweep {
+  position: relative;
+  overflow: hidden;
+}
+.scanline-sweep::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -40%;
+  width: 40%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(63,214,122,0.08), transparent);
+  animation: sweep 3.5s linear infinite;
+}
+@keyframes sweep {
+  0% { left: -40%; }
+  100% { left: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blink-dot, .scanline-sweep::after { animation: none; }
+}
