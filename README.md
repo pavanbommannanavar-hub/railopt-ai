@@ -1,40 +1,58 @@
 # RailOpt AI
 
-**AI-Powered Automatic Block Planning for Maximizing Asset Availability**
+**Intelligent Railway Operations, Maintenance & Emergency Response Platform**
 Krantivira Sangolli Rayanna Bengaluru City Junction (KSR Bengaluru City Junction) — Station Code **SBC**
 
-> ⚠️ **This is a hackathon prototype.** All asset, defect, timetable, and forecast data is
+> ⚠️ **This is a hackathon prototype.** All asset, defect, timetable, emergency, and forecast data is
 > **SYNTHETIC / DEMONSTRATION DATA**, generated locally with a fixed random seed. The
 > application has **no real-time connection** to any TMS, SMMS, TDMS, COA, or other Indian
 > Railways / South Western Railway system, and issues **no real operational instructions** for
-> controlling railway infrastructure. The station name, code (SBC), and approximate coordinates
-> are real public facts used only to give the demo a realistic setting — the corridor names
-> ("SBC North Approach", "Yard Zone A", etc.) and the map are illustrative/schematic, not the
-> real track layout.
+> controlling railway infrastructure.
 
 ---
 
-## 1. What this is
-
-A working, end-to-end decision-support pipeline:
+## 1. Platform Architecture
 
 ```
-Synthetic TMS/SMMS/TDMS/COA data
-        → SQLite Common Maintenance Database
-        → AI Priority Engine (transparent weighted scoring)
-        → Demo ML asset-risk model (scikit-learn gradient boosting)
-        → Train-conflict / impact scoring
-        → Google OR-Tools CP-SAT block optimizer (with a real, constraint-respecting
-          greedy fallback if ortools isn't installed)
-        → FastAPI endpoints
-        → React + TypeScript + Tailwind dashboard
+                    RAILOPT AI
+                         │
+       ┌─────────────────┼─────────────────┐
+       ↓                 ↓                 ↓
+ MAINTENANCE         OPERATIONS        EMERGENCY
+ OPTIMIZATION        OPTIMIZATION      RESPONSE
+       │                 │                 │
+       ↓                 ↓                 ↓
+ TMS/SMMS/TDMS       Train conflicts    Accident detection
+       │                 │                 │
+       ↓                 ↓                 ↓
+ AI Priority         Train routing      Safety bubble
+       │                 │                 │
+       ↓                 ↓                 ↓
+ OR-Tools CP-SAT      Platform plan     Rescue coordination
+       │                 │                 │
+       └─────────────────┼─────────────────┘
+                         ↓
+                 NETWORK RECOVERY
 ```
 
-Every number on the dashboard (KPIs, priority scores, ML predictions, optimized schedule,
-manual-vs-AI comparison) is **computed from the generated dataset at request time** — nothing
-is hard-coded.
+### 🚨 Emergency Response OS — Core Innovation
+Proactive incident lifecycle:
+$$\text{Detect} \longrightarrow \text{Protect} \longrightarrow \text{Stop Following Trains} \longrightarrow \text{Assess} \longrightarrow \text{Rescue} \longrightarrow \text{Reroute} \longrightarrow \text{Recover}$$
 
-## 2. Project structure
+1. **⚠️ Automatic Incident Detection**: Real-time telemetry monitoring GPS, speed drop to 0 km/h, brake pipe pressure, unscheduled stoppages, and crew SOS alerts.
+2. **🛑 "Protect the Corridor" (Standout Innovation)**: Creates an impenetrable electronic Safety Bubble around disabled trains, locking upstream signals at Danger and restricting adjacent tracks to 30 km/h.
+3. **🚆 "Next Train Protection"**: Real-time approaching train impact matrix with automated Hold, Reroute, and Continue actions so upstream incidents do not cascade to following passengers.
+4. **🏥 Golden-Hour Rescue Coordinator**: Aligned with Indian Railways disaster management guidance, calculating dynamic dispatch times for Ambulances, ARME Medical Vans, ART 140T cranes, and trauma centers.
+5. **🧠 AI Incident Severity Engine**: Multidimensional risk scoring (Passenger impact, Train proximity, Track blockage, Medical requirement, Network disruption) mapping to a 4-tier alert system (`GREEN`, `YELLOW`, `ORANGE`, `RED`).
+6. **🚂 Engine Failure Mode ("Stranded Train Protocol")**: 5-step automated workflow from line protection to rescue locomotive dispatch, coupling, passenger debarkation, and corridor reopening.
+7. **🔄 AI Recovery Optimizer**: Powered by Google OR-Tools CP-SAT to re-schedule maintenance blocks, platform allocations (PF 1–10 at SBC), and train priority sequencing.
+8. **📱 Passenger Protection Layer**: Targeted advisory engine dispatching contextual guidance for passengers on the disabled train, following trains, and connecting stations.
+9. **🗺️ Emergency Network Map**: Interactive corridor map displaying green, yellow, orange, and red line segments, animated rescue routes, and an interactive Incident Command Center.
+10. **🧩 "What If?" Simulator**: Interactive scenario simulation comparing "Before AI (Manual SOP)" vs "With RailOpt AI" across 5, 15, 30, and 60-minute time horizons.
+
+---
+
+## 2. Project Structure
 
 ```
 railopt-ai/
@@ -42,6 +60,7 @@ railopt-ai/
 │   ├── requirements.txt
 │   └── app/
 │       ├── main.py              FastAPI app + all /api endpoints
+│       ├── emergency_engine.py  Emergency Response OS (scenarios, safety bubble, rescue, what-if)
 │       ├── database.py          SQLite schema + read/write helpers
 │       ├── data_generator.py    Synthetic TMS/SMMS/TDMS/COA data generator (seeded)
 │       ├── priority_engine.py   0–100 weighted priority scoring + explanations
@@ -50,37 +69,25 @@ railopt-ai/
 │       └── kpi_simulation.py    Dashboard KPIs + Manual-vs-AI simulation
 └── frontend/
     └── src/
-        ├── pages/                Dashboard, Maintenance, Blocks, Weekly, Monthly,
-        │                         AI Recommendations, Simulation, Assets, Zone Map,
+        ├── pages/                Dashboard, Emergency Response, Maintenance, Blocks, Weekly,
+        │                         Monthly, AI Recommendations, Simulation, Assets, Zone Map,
         │                         Data Integration, Presentation
         └── components/           Layout/nav, KPI cards, Why-panel, Run-optimization button
 ```
 
 ## 3. Install & run
 
-### Backend
+### Backend (FastAPI + OR-Tools + Python)
 
 ```bash
 cd railopt-ai/backend
-python3 -m venv venv && source venv/bin/activate      # optional but recommended
-pip install -r requirements.txt
+source venv/bin/activate
 uvicorn app.main:app --reload --port 8000
 ```
 
-The API is now live at `http://localhost:8000` (docs at `http://localhost:8000/docs`).
-On first request it auto-generates the synthetic dataset (250 assets, 1,000 tasks, 30 days of
-trains/blocks/forecast) with a fixed seed, so results are reproducible. You can also trigger
-this manually:
+The API is live at `http://localhost:8000` (interactive OpenAPI documentation at `http://localhost:8000/docs`).
 
-```bash
-curl -X POST http://localhost:8000/api/generate-data
-```
-
-If `ortools` fails to install on your machine (it needs a supported Python version/platform),
-the app **automatically falls back** to a deterministic, constraint-respecting greedy scheduler
-so the rest of the app keeps working — the API response's `engine` field tells you which one ran.
-
-### Frontend
+### Frontend (React + TypeScript + Vite + Tailwind)
 
 ```bash
 cd railopt-ai/frontend
@@ -88,8 +95,22 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. The Vite dev server proxies `/api` to `localhost:8000` — set
-`vite.config.ts`'s proxy target if you run the backend on a different host/port.
+The UI is live at `http://localhost:5173`. Vite proxies `/api` calls directly to `localhost:8000`.
+
+### 🚀 Live Hackathon Intelligence & Operations Modules (v3.0)
+- **Executive Pitch Deck**: `http://localhost:5173/presentation` (10-Slide Interactive Hackathon Deck)
+- **Advanced Decision Engine**: Embedded on Dashboard (Weibull Hazard, Bayes, CP-SAT Pareto, 500-Run Monte Carlo)
+- **AI Track Defect Detection**: `http://localhost:5173/track-inspection` (CV Visual + Ultrasonic Localization KM 74.2)
+- **AI Wildlife Track Safety**: `http://localhost:5173/wildlife-safety` (Thermal Radar & Loco Cab Telemetry)
+- **Incident Command Center**: `http://localhost:5173/command-center` (Real-Time Safety Bubble & Next Train Shield)
+- **Emergency Response OS**: `http://localhost:5173/emergency` (Detect → Protect → Recover)
+- **Network Digital Twin**: `http://localhost:5173/digital-twin` (Bengaluru–Mangaluru 1:50 Gradient)
+- **Traction & 25kV OHE**: `http://localhost:5173/traction-ohe` (TSS/SP/SSP SCADA)
+- **Ghat Safety Intelligence**: `http://localhost:5173/ghat-safety` (Acoustics & Landslide Gauges)
+- **Alert Center & Roles**: `http://localhost:5173/alert-center` (Four-Station Sync & Escalation)
+- **Emergency Resources**: `http://localhost:5173/emergency-resources` (Hospitals & ART/ARME)
+- **What-If Simulator**: `http://localhost:5173/simulator` (18 Incident Types & +60m Horizon)
+- **Incident History & Audit**: `http://localhost:5173/incident-history` (Statutory IR Debrief Reports)
 
 ### One-command demo flow
 

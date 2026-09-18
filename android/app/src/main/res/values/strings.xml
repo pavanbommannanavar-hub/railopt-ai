@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">RailOpt AI Alert</string>
+    <string name="railopt_tagline">Indian Railways Emergency &amp; Asset Availability System</string>
+    <string name="notification_channel_name">Critical Railway Emergencies</string>
+    <string name="notification_channel_desc">High-priority emergency alerts, track blocks, and safety breaches</string>
+    <string name="default_server_url">http://localhost:8000</string>
+    <string name="acknowledge_button">ACKNOWLEDGE ALERT</string>
+</resources>

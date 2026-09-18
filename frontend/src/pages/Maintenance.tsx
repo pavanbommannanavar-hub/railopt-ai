@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Scan, Crosshair } from 'lucide-react'
 import { api, Task } from '../lib/api'
+import AITrackInspectionModal from '../components/AITrackInspectionModal'
 
 const STATUS_COLOR: Record<string, string> = {
   PENDING: 'text-rail-muted border-rail-line',
@@ -14,12 +17,17 @@ export default function Maintenance() {
   const [status, setStatus] = useState('')
   const [expanded, setExpanded] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [inspectionModalOpen, setInspectionModalOpen] = useState(false)
 
-  useEffect(() => {
+  function loadTasks() {
     setLoading(true)
     api.tasks({ ...(dept ? { department: dept } : {}), ...(status ? { status } : {}) })
       .then((t) => setTasks(t.slice(0, 150)))
       .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    loadTasks()
   }, [dept, status])
 
   return (
@@ -29,7 +37,14 @@ export default function Maintenance() {
           <h2 className="font-display text-xl font-700 text-white">Maintenance Task Management</h2>
           <p className="text-sm text-rail-muted mt-0.5">TMS / SMMS / TDMS tasks, ranked by AI priority score.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 items-center flex-wrap">
+          <button
+            onClick={() => setInspectionModalOpen(true)}
+            className="px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700 hover:border-emerald-500 transition text-xs font-mono font-bold flex items-center gap-1.5"
+          >
+            <Scan className="w-3.5 h-3.5 text-emerald-400" />
+            <span>AI Track Inspection</span>
+          </button>
           <select value={dept} onChange={(e) => setDept(e.target.value)} className="bg-rail-panel border border-rail-line rounded-md text-sm px-2.5 py-1.5 text-rail-text">
             <option value="">All departments</option>
             <option value="ENGINEERING">Engineering</option>
@@ -105,6 +120,12 @@ export default function Maintenance() {
         </table>
         {loading && <p className="text-center text-xs text-rail-muted py-6">Loading tasks…</p>}
       </div>
+
+      <AITrackInspectionModal
+        isOpen={inspectionModalOpen}
+        onClose={() => setInspectionModalOpen(false)}
+        onFeedSuccess={() => loadTasks()}
+      />
     </div>
   )
 }

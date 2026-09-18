@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
+import EmergencyResponse from './pages/EmergencyResponse'
 import Maintenance from './pages/Maintenance'
 import Blocks from './pages/Blocks'
 import AIRecommendations from './pages/AIRecommendations'
@@ -11,11 +12,25 @@ import Weekly from './pages/Weekly'
 import Monthly from './pages/Monthly'
 import ZoneMap from './pages/ZoneMap'
 import Presentation from './pages/Presentation'
+import KsrToMangalore from './pages/KsrToMangalore'
+
+// New Safety & Emergency OS Pages
+import NetworkDigitalTwin from './pages/NetworkDigitalTwin'
+import TractionOHE from './pages/TractionOHE'
+import GhatSafety from './pages/GhatSafety'
+import AlertCenter from './pages/AlertCenter'
+import EmergencyResources from './pages/EmergencyResources'
+import WhatIfSimulator from './pages/WhatIfSimulator'
+import IncidentHistory from './pages/IncidentHistory'
+import IncidentCommandCenter from './pages/IncidentCommandCenter'
+import TrackInspection from './pages/TrackInspection'
+import WildlifeSafety from './pages/WildlifeSafety'
 
 export default function App() {
   return (
     <Layout>
       <Routes>
+        {/* Core Operations & Maintenance Routes */}
         <Route path="/" element={<Dashboard />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/maintenance" element={<Maintenance />} />
@@ -28,6 +43,20 @@ export default function App() {
         <Route path="/data" element={<DataIntegration />} />
         <Route path="/map" element={<ZoneMap />} />
         <Route path="/presentation" element={<Presentation />} />
+        <Route path="/ksr-to-mangalore" element={<KsrToMangalore />} />
+
+        {/* Safety & Emergency Response OS Routes */}
+        <Route path="/command-center" element={<IncidentCommandCenter />} />
+        <Route path="/emergency" element={<EmergencyResponse />} />
+        <Route path="/digital-twin" element={<NetworkDigitalTwin />} />
+        <Route path="/traction-ohe" element={<TractionOHE />} />
+        <Route path="/ghat-safety" element={<GhatSafety />} />
+        <Route path="/alert-center" element={<AlertCenter />} />
+        <Route path="/emergency-resources" element={<EmergencyResources />} />
+        <Route path="/simulator" element={<WhatIfSimulator />} />
+        <Route path="/incident-history" element={<IncidentHistory />} />
+        <Route path="/track-inspection" element={<TrackInspection />} />
+        <Route path="/wildlife-safety" element={<WildlifeSafety />} />
       </Routes>
     </Layout>
   )

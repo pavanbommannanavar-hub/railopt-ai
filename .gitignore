@@ -1,13 +1,77 @@
+# Dependencies
 node_modules/
+.pnp
+.pnp.js
+
+# Python
 __pycache__/
-*.pyc
-.env
-.venv
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
 venv/
-dist/
-build/
-.DS_Store
+ENV/
+env.bak/
+venv.bak/
+.venv
 *.egg-info/
+.installed.cfg
+*.egg
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Environment and Secrets
+.env
+.env.local
+.env.*.local
+*.env
+*.pem
+*firebase*.json
+*service-account*.json
+serviceAccountKey.json
+google-services.json
+!google-services.json.example
+*.jks
+*.keystore
+
+# Build Outputs
+dist/
+build/
+*.tsbuildinfo
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Android & Gradle
+.gradle/
+**/build/
+captures/
+local.properties
+**/local.properties
+.cxx/
+.externalNativeBuild/
+
+# IDE and Editors
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.sublime-workspace
+*.sublime-project
+
+# OS Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

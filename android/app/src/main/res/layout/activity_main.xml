@@ -1,0 +1,1414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rail_dark">
+
+    <!-- Top Command Center Header Bar -->
+    <LinearLayout
+        android:id="@+id/headerBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/rail_surface"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp"
+        android:elevation="6dp">
+
+        <ImageView
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@drawable/ic_rail_logo"
+            app:tint="@color/rail_cyan"
+            android:contentDescription="RailOpt AI Logo"
+            android:layout_marginEnd="12dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="RAILOPT AI"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_primary"
+                android:letterSpacing="0.08" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="INTELLIGENT RAILWAY OPERATIONS • SWR"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textColor="@color/rail_cyan"
+                android:letterSpacing="0.05" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvConnectionStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ONLINE"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:textColor="@color/rail_green"
+            android:background="@drawable/rail_glass_card_bg"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
+            android:layout_marginEnd="10dp" />
+
+        <ImageView
+            android:id="@+id/btnNotificationBell"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_bell"
+            app:tint="@color/rail_cyan"
+            android:contentDescription="Notifications" />
+    </LinearLayout>
+
+    <!-- Main Content Scroll Area -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/nestedScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/headerBar"
+        android:layout_above="@+id/bottomNav"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- INSPECTION TEAM SELECTION & ASSIGNMENT CARD -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardInspectionTeams"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border_cyan"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="👷 INSPECTION TEAM ASSIGNMENT (CONTROL ROOM)"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_cyan"
+                        android:letterSpacing="0.08"
+                        android:layout_marginBottom="8dp" />
+
+                    <!-- Search Input -->
+                    <EditText
+                        android:id="@+id/etTeamSearch"
+                        android:layout_width="match_parent"
+                        android:layout_height="42dp"
+                        android:background="@drawable/rail_glass_card_bg"
+                        android:hint="🔍 Search team by name, station, dept, or leader..."
+                        android:textColorHint="@color/text_muted"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        android:paddingHorizontal="12dp"
+                        android:inputType="text"
+                        android:layout_marginBottom="8dp" />
+
+                    <!-- Department Filters -->
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:scrollbars="none"
+                        android:layout_marginBottom="8dp">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnDeptAll"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:text="ALL"
+                                android:textSize="9sp"
+                                android:textStyle="bold"
+                                android:backgroundTint="@color/rail_cyan"
+                                android:textColor="@color/rail_dark"
+                                app:cornerRadius="6dp"
+                                android:layout_marginEnd="4dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnDeptEng"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:text="ENGINEERING"
+                                android:textSize="9sp"
+                                android:backgroundTint="@color/rail_surface"
+                                android:textColor="@color/text_secondary"
+                                app:strokeColor="@color/rail_border"
+                                app:strokeWidth="1dp"
+                                app:cornerRadius="6dp"
+                                android:layout_marginEnd="4dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnDeptST"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:text="SIGNAL &amp; TELECOM"
+                                android:textSize="9sp"
+                                android:backgroundTint="@color/rail_surface"
+                                android:textColor="@color/text_secondary"
+                                app:strokeColor="@color/rail_border"
+                                app:strokeWidth="1dp"
+                                app:cornerRadius="6dp"
+                                android:layout_marginEnd="4dp" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnDeptTraction"
+                                android:layout_width="wrap_content"
+                                android:layout_height="32dp"
+                                android:text="TRACTION OHE"
+                                android:textSize="9sp"
+                                android:backgroundTint="@color/rail_surface"
+                                android:textColor="@color/text_secondary"
+                                app:strokeColor="@color/rail_border"
+                                app:strokeWidth="1dp"
+                                app:cornerRadius="6dp" />
+                        </LinearLayout>
+                    </HorizontalScrollView>
+
+                    <!-- Search Results Area -->
+                    <TextView
+                        android:id="@+id/tvTeamSearchResults"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Loading inspection teams..."
+                        android:textSize="11sp"
+                        android:textColor="@color/text_primary"
+                        android:fontFamily="monospace"
+                        android:background="@color/rail_surface"
+                        android:padding="10dp"
+                        android:layout_marginBottom="8dp" />
+
+                    <!-- Currently Assigned Teams Summary -->
+                    <TextView
+                        android:id="@+id/tvAssignedTeams"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="ASSIGNED TEAMS: Track Inspection Team 04 (Engineering • Sakleshpur)"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_green"
+                        android:background="@color/rail_surface"
+                        android:padding="8dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- FIELD DEVICE PROFILE CARD -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardFieldDeviceProfile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border_cyan"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="3dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_profile"
+                            app:tint="@color/rail_cyan"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="FIELD DEVICE PROFILE"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_cyan"
+                            android:letterSpacing="0.08" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnToggleProfile"
+                            android:layout_width="wrap_content"
+                            android:layout_height="32dp"
+                            android:text="EDIT CONFIG"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            android:backgroundTint="@color/rail_surface"
+                            android:textColor="@color/rail_cyan"
+                            app:strokeColor="@color/rail_border_cyan"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="6dp" />
+                    </LinearLayout>
+
+                    <!-- Compact Summary Badge -->
+                    <LinearLayout
+                        android:id="@+id/layoutProfileSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@color/rail_surface"
+                        android:padding="12dp"
+                        android:layout_marginTop="10dp">
+
+                        <TextView
+                            android:id="@+id/tvSummaryRole"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="👤 Station Master • 📍 Sakleshpur"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_primary" />
+
+                        <TextView
+                            android:id="@+id/tvSummaryDeviceStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🟢 DEVICE SYNCED"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_green" />
+                    </LinearLayout>
+
+                    <!-- Expandable Profile Details -->
+                    <LinearLayout
+                        android:id="@+id/layoutProfileDetails"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone"
+                        android:layout_marginTop="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Authorized Role:"
+                            android:textSize="11sp"
+                            android:textColor="@color/text_secondary" />
+
+                        <Spinner
+                            android:id="@+id/spinnerRole"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:background="@drawable/rail_glass_card_bg"
+                            android:layout_marginTop="4dp"
+                            android:layout_marginBottom="10dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Jurisdiction Station:"
+                            android:textSize="11sp"
+                            android:textColor="@color/text_secondary" />
+
+                        <Spinner
+                            android:id="@+id/spinnerStation"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:background="@drawable/rail_glass_card_bg"
+                            android:layout_marginTop="4dp"
+                            android:layout_marginBottom="10dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="RailOpt Backend URL:"
+                            android:textSize="11sp"
+                            android:textColor="@color/text_secondary" />
+
+                        <EditText
+                            android:id="@+id/etServerUrl"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:background="@drawable/rail_glass_card_bg"
+                            android:text="@string/default_server_url"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp"
+                            android:paddingHorizontal="12dp"
+                            android:inputType="textUri"
+                            android:layout_marginTop="4dp"
+                            android:layout_marginBottom="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRegisterDevice"
+                            android:layout_width="match_parent"
+                            android:layout_height="46dp"
+                            android:text="SYNC / REGISTER DEVICE WITH BACKEND"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:backgroundTint="@color/rail_cyan"
+                            android:textColor="@color/rail_dark"
+                            app:cornerRadius="8dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- OPERATIONAL STATUS QUICK CARDS -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="OPERATIONAL STATUS TELEMETRY"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="@color/text_secondary"
+                android:letterSpacing="0.08"
+                android:layout_marginBottom="8dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="14dp">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
+                    app:cardBackgroundColor="@color/rail_card"
+                    app:strokeColor="@color/rail_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="NETWORK"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_muted" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🟢 ONLINE"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_green"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="2dp"
+                    app:cardBackgroundColor="@color/rail_card"
+                    app:strokeColor="@color/rail_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="STATION"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_muted" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🟢 READY"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_green"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="2dp"
+                    app:cardBackgroundColor="@color/rail_card"
+                    app:strokeColor="@color/rail_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="BLOCK"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_muted" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🟢 CLEAR"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_green"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    app:cardBackgroundColor="@color/rail_card"
+                    app:strokeColor="@color/rail_border"
+                    app:strokeWidth="1dp"
+                    app:cardCornerRadius="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="DEVICE"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/text_muted" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🟢 SYNCED"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_cyan"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- AI CONTROL CENTER & NEURAL OPTIMIZER CARD -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAiControlCenter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border_purple"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="10dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:src="@drawable/ic_ai_orb"
+                            app:tint="@color/rail_purple"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="AI NEURAL OPTIMIZER &amp; ANALYTICS"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_purple"
+                            android:letterSpacing="0.08" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="99.4% OPTIMIZED"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_purple"
+                            android:background="@color/rail_surface"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp" />
+                    </LinearLayout>
+
+                    <!-- AI Processing Status Chips -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="10dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="⚡ Traffic Analyzed"
+                            android:textSize="10sp"
+                            android:textColor="@color/rail_cyan"
+                            android:background="@color/rail_surface"
+                            android:padding="6dp"
+                            android:gravity="center"
+                            android:layout_marginEnd="3dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="🔮 Conflicts Zero"
+                            android:textSize="10sp"
+                            android:textColor="@color/rail_purple"
+                            android:background="@color/rail_surface"
+                            android:padding="6dp"
+                            android:gravity="center"
+                            android:layout_marginHorizontal="3dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="🎯 Speed Optimized"
+                            android:textSize="10sp"
+                            android:textColor="@color/rail_green"
+                            android:background="@color/rail_surface"
+                            android:padding="6dp"
+                            android:gravity="center"
+                            android:layout_marginStart="3dp" />
+                    </LinearLayout>
+
+                    <!-- AI Recommendation Box -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="🤖 AI RECOMMENDATION: Maintain 40 KM/H caution order in Ghat Section Sakleshpur ↔ Subramanya Rd. Zero conflicts predicted for Express 16585."
+                        android:textSize="11sp"
+                        android:textColor="@color/text_primary"
+                        android:background="@color/rail_surface"
+                        android:padding="10dp"
+                        android:lineSpacingExtra="2dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="AI Model Confidence Score: 98.6% • SWR OR-Tools Solver Active"
+                        android:textSize="9sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_purple"
+                        android:layout_marginTop="6dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- LIVE RAILWAY NETWORK MAP CARD -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardLiveNetworkMap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border_cyan"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="10dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:src="@drawable/ic_network_nodes"
+                            app:tint="@color/rail_cyan"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="LIVE RAILWAY NETWORK MAP"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_cyan"
+                            android:letterSpacing="0.08" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="SWR GHAT CORRIDOR"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_cyan"
+                            android:background="@color/rail_surface"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp" />
+                    </LinearLayout>
+
+                    <!-- Route Map Graphic Row -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="SBC ━━━●━━━ HSN ━━━●━━━ SKLR ━━━●━━━ SBHR ━━━●━━━ MAQ"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_green"
+                        android:gravity="center"
+                        android:background="@color/rail_surface"
+                        android:paddingVertical="8dp"
+                        android:layout_marginBottom="8dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="🚆 16585 Express: En-Route Sakleshpur (PF 1 Clear)  •  🚆 16512 Kannur Exp: At Sakleshpur PF 2"
+                        android:textSize="10sp"
+                        android:textColor="@color/text_secondary" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- LIVE STATION & RESOURCE AVAILABILITY CARD -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardLiveAvailability"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="12dp">
+
+                        <TextView
+                            android:id="@+id/tvAvailabilityHeader"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="LIVE STATION &amp; RESOURCE TELEMETRY"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_amber"
+                            android:letterSpacing="0.08" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRefreshAvailability"
+                            android:layout_width="wrap_content"
+                            android:layout_height="32dp"
+                            android:text="↻ REFRESH"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            android:backgroundTint="@color/rail_surface"
+                            android:textColor="@color/rail_amber"
+                            app:strokeColor="@color/rail_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="6dp" />
+                    </LinearLayout>
+
+                    <!-- Platform & Yard Line Availability -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Platform &amp; Yard Lines Status:"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvPlatformAvailability"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Loading platform availability..."
+                        android:textSize="11sp"
+                        android:textColor="@color/text_primary"
+                        android:fontFamily="monospace"
+                        android:background="@color/rail_surface"
+                        android:padding="10dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="12dp" />
+
+                    <!-- Section & Block Line Clear -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Block &amp; Route Line Clear:"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvSectionAvailability"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Loading section block status..."
+                        android:textSize="11sp"
+                        android:textColor="@color/text_primary"
+                        android:fontFamily="monospace"
+                        android:background="@color/rail_surface"
+                        android:padding="10dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="12dp" />
+
+                    <!-- Train Berth & Freight Slot Availability -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Train Berth &amp; Freight Rake Availability:"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvTrainBerthAvailability"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Loading train seat availability..."
+                        android:textSize="11sp"
+                        android:textColor="@color/text_primary"
+                        android:fontFamily="monospace"
+                        android:background="@color/rail_surface"
+                        android:padding="10dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="12dp" />
+
+                    <!-- Loco & Crew Resource Availability -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Loco &amp; Crew On-Duty Availability:"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvCrewLocoAvailability"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Loading crew/loco status..."
+                        android:textSize="11sp"
+                        android:textColor="@color/text_primary"
+                        android:fontFamily="monospace"
+                        android:background="@color/rail_surface"
+                        android:padding="10dp"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- MAINTENANCE & BLOCK PLANNING CARD -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardMaintenancePlanning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="10dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:src="@drawable/ic_maintenance"
+                            app:tint="@color/rail_amber"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="OPTIMIZED MAINTENANCE BLOCKS"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_amber"
+                            android:letterSpacing="0.08" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0 CONFLICTS"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_green"
+                            android:background="@color/rail_surface"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="🛠️ Engineering Track Block: Sakleshpur–Subramanya 02:00–04:00 AM (Cleared)\n⚡ Traction OHE: 25 kV AC Healthy • S&amp;T Signaling: Active"
+                        android:textSize="10sp"
+                        android:textColor="@color/text_primary"
+                        android:background="@color/rail_surface"
+                        android:padding="8dp"
+                        android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- WILDLIFE & TRACK SAFETY DETECTOR CARD -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardWildlifeSafety"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border_cyan"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="10dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:src="@drawable/ic_wildlife"
+                            app:tint="@color/rail_cyan"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="AI WILDLIFE &amp; TRACK SAFETY DETECTOR"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_cyan"
+                            android:letterSpacing="0.08" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="98.4% CONFIDENCE"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_cyan"
+                            android:background="@color/rail_surface"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="4dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="🐘 Elephant Corridor Monitoring: Sakleshpur Km 54/2-8\nStatus: Track Clear • Automated Caution Advisory Broadcast Active"
+                        android:textSize="10sp"
+                        android:textColor="@color/text_primary"
+                        android:background="@color/rail_surface"
+                        android:padding="8dp"
+                        android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- EMERGENCY OPERATIONS SECTION -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardEmergencyOperations"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_red_dark"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🚨 EMERGENCY OPERATIONS COMMAND"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_red"
+                        android:letterSpacing="0.08"
+                        android:layout_marginBottom="10dp" />
+
+                    <GridLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:columnCount="2"
+                        android:alignmentMode="alignMargins">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/btnReportTrackIncident"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:layout_margin="3dp"
+                            app:cardBackgroundColor="@color/rail_surface"
+                            app:strokeColor="@color/rail_border"
+                            app:strokeWidth="1dp"
+                            app:cardCornerRadius="10dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="⚠️ TRACK DEFECT"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold"
+                                    android:textColor="@color/rail_red" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Report track obstruction"
+                                    android:textSize="9sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:layout_marginTop="2dp" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/btnAccidentResponse"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:layout_margin="3dp"
+                            app:cardBackgroundColor="@color/rail_surface"
+                            app:strokeColor="@color/rail_border"
+                            app:strokeWidth="1dp"
+                            app:cardCornerRadius="10dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="🚑 ACCIDENT SQUAD"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold"
+                                    android:textColor="@color/rail_amber" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Activate emergency relief"
+                                    android:textSize="9sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:layout_marginTop="2dp" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/btnWildlifeAlert"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:layout_margin="3dp"
+                            app:cardBackgroundColor="@color/rail_surface"
+                            app:strokeColor="@color/rail_border"
+                            app:strokeWidth="1dp"
+                            app:cardCornerRadius="10dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="🐘 WILDLIFE DETECTED"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold"
+                                    android:textColor="@color/rail_cyan" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Elephant corridor alert"
+                                    android:textSize="9sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:layout_marginTop="2dp" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/btnOheIssue"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_columnWeight="1"
+                            android:layout_margin="3dp"
+                            app:cardBackgroundColor="@color/rail_surface"
+                            app:strokeColor="@color/rail_border"
+                            app:strokeWidth="1dp"
+                            app:cardCornerRadius="10dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="⚡ OHE / TRACTION"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold"
+                                    android:textColor="@color/rail_green" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="25 kV AC tripping alert"
+                                    android:textSize="9sp"
+                                    android:textColor="@color/text_secondary"
+                                    android:layout_marginTop="2dp" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+                    </GridLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenSampleAlert"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:text="PREVIEW EMERGENCY ALERT DETAILS SCREEN"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="@color/rail_red"
+                        android:textColor="@color/text_primary"
+                        app:cornerRadius="8dp"
+                        android:layout_marginTop="10dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- LIVE ALERTS SUMMARY -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="LIVE FIELD ALERTS"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_cyan"
+                        android:letterSpacing="0.08"
+                        android:layout_marginBottom="8dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="@color/rail_surface"
+                        android:padding="10dp"
+                        android:layout_marginBottom="6dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🟠 SPEED RESTRICTION ACTIVE"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_amber" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Sakleshpur ➔ Subramanya Rd: 40 KM/H caution order active"
+                            android:textSize="10sp"
+                            android:textColor="@color/text_secondary" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="@color/rail_surface"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🟢 MAINTENANCE BLOCK CLEARED"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/rail_green" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Hassan ➔ Sakleshpur section clear for regular train movements"
+                            android:textSize="10sp"
+                            android:textColor="@color/text_secondary" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ROUTE & NETWORK SPECS CARD -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardRouteNetwork"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="RAIL NETWORK &amp; ROUTE SPECIFICATIONS"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_green"
+                        android:letterSpacing="0.08"
+                        android:layout_marginBottom="8dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="SBC (Bengaluru) ➔ Hassan ➔ Sakleshpur ➔ Subramanya Rd ➔ MAQ (Mangaluru)"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary"
+                        android:background="@color/rail_surface"
+                        android:padding="8dp"
+                        android:layout_marginBottom="8dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="⛰️ Western Ghats Mountain Pass  •  📉 1 in 50 Gradient\n🚇 57 Tunnels  •  🌉 109 Bridges  •  ⚡ 25 kV AC OHE"
+                        android:textSize="10sp"
+                        android:textColor="@color/text_secondary"
+                        android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- FCM Push Token Telemetry & Logs Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="FCM PUSH TOKEN TELEMETRY"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_cyan"
+                        android:letterSpacing="0.08" />
+
+                    <TextView
+                        android:id="@+id/tvFcmToken"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Acquiring Firebase Token..."
+                        android:textSize="10sp"
+                        android:textColor="@color/text_secondary"
+                        android:fontFamily="monospace"
+                        android:background="@color/rail_surface"
+                        android:padding="8dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="8dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCopyToken"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:text="COPY TOKEN"
+                            android:textSize="10sp"
+                            android:layout_marginEnd="4dp"
+                            app:strokeColor="@color/rail_border"
+                            app:strokeWidth="1dp"
+                            android:backgroundTint="@color/rail_surface"
+                            android:textColor="@color/text_primary"
+                            app:cornerRadius="6dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTestPush"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_weight="1"
+                            android:text="TEST PUSH"
+                            android:textSize="10sp"
+                            android:layout_marginStart="4dp"
+                            android:backgroundTint="@color/rail_surface"
+                            app:strokeColor="@color/rail_border"
+                            app:strokeWidth="1dp"
+                            android:textColor="@color/rail_cyan"
+                            app:cornerRadius="6dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Status Logs -->
+            <TextView
+                android:id="@+id/tvStatusLog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="System Ready. Waiting for FCM push event..."
+                android:textSize="10sp"
+                android:fontFamily="monospace"
+                android:textColor="@color/text_muted"
+                android:padding="8dp" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Bottom Command Center Navigation Bar -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="@color/rail_surface"
+        app:itemIconTint="@color/rail_cyan"
+        app:itemTextColor="@color/text_primary"
+        app:menu="@menu/bottom_nav_menu"
+        app:elevation="8dp" />
+
+</RelativeLayout>

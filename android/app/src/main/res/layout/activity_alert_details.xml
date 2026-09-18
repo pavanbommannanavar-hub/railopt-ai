@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/rail_dark">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- Red Critical Emergency Header Bar -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/rail_alert_header_bg"
+                android:padding="16dp"
+                android:layout_marginBottom="18dp"
+                android:elevation="4dp">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@drawable/ic_alert"
+                    app:tint="@color/text_primary"
+                    android:layout_marginEnd="12dp"
+                    android:contentDescription="Critical Alert Icon" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="RAILOPT AI • EMERGENCY OS"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_red"
+                        android:letterSpacing="0.1" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="CRITICAL FIELD ALERT"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvSeverityBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CRITICAL"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_primary"
+                    android:background="@color/rail_red"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp" />
+            </LinearLayout>
+
+            <!-- Alert Telemetry & Location Details Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_red_dark"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <!-- Alert ID -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="EMERGENCY ALERT ID:"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvAlertId"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ALERT-2026-001"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:fontFamily="monospace"
+                        android:textColor="@color/rail_sky"
+                        android:layout_marginBottom="12dp" />
+
+                    <!-- Location -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="AFFECTED LOCATION / SECTION:"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvLocation"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sakleshpur → Subramanya Road"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary"
+                        android:layout_marginBottom="12dp" />
+
+                    <!-- Route -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="FULL CORRIDOR ROUTE:"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvRoute"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="KSR Bengaluru → Hassan → Sakleshpur → Subramanya Road → Mangaluru"
+                        android:textSize="12sp"
+                        android:textColor="@color/text_primary"
+                        android:layout_marginBottom="12dp" />
+
+                    <!-- Time & Severity Row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="12dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="TIMESTAMP (IST):"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/text_secondary" />
+
+                            <TextView
+                                android:id="@+id/tvTimestamp"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="14:32:15"
+                                android:textSize="13sp"
+                                android:fontFamily="monospace"
+                                android:textColor="@color/text_primary" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="AFFECTED TRAINS:"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                android:textColor="@color/text_secondary" />
+
+                            <TextView
+                                android:id="@+id/tvAffectedTrains"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="16585, 16512"
+                                android:textSize="13sp"
+                                android:fontFamily="monospace"
+                                android:textColor="@color/rail_amber" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Description -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="TELEMETRY DESCRIPTION:"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/tvDescription"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Track emergency detected near Sakleshpur–Subramanya Road. Potential track obstruction. Immediate verification required."
+                        android:textSize="12sp"
+                        android:textColor="@color/text_primary"
+                        android:layout_marginBottom="14dp" />
+
+                    <!-- Required Action -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="MANDATORY OPERATIONAL ACTION:"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_red" />
+
+                    <TextView
+                        android:id="@+id/tvRequiredAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="IMMEDIATE STOP AND INSPECT • VERIFY BLOCK WITH CONTROL ROOM"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_red" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Acknowledge Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAcknowledgeAlert"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="ACKNOWLEDGE EMERGENCY ALERT"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"
+                android:backgroundTint="@color/rail_green"
+                android:textColor="@color/rail_dark"
+                app:cornerRadius="10dp"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Acknowledgement Status Box -->
+            <TextView
+                android:id="@+id/tvAckStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Status: PENDING ACKNOWLEDGEMENT"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:textColor="@color/rail_amber"
+                android:padding="10dp"
+                android:layout_marginBottom="12dp" />
+
+            <!-- INSPECTION TEAM RESPONSE WORKFLOW CARD -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardLifecycleActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border_cyan"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="👷 INSPECTION TEAM RESPONSE ACTIONS"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_cyan"
+                        android:letterSpacing="0.08"
+                        android:layout_marginBottom="12dp" />
+
+                    <!-- Step 1: I HAVE READ -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnReadAlert"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:text="✓ I HAVE READ (ACKNOWLEDGE ASSIGNMENT)"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="@color/rail_cyan"
+                        android:textColor="@color/rail_dark"
+                        app:cornerRadius="8dp"
+                        android:layout_marginBottom="8dp" />
+
+                    <!-- Step 2: I HAVE ARRIVED -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnArrivedAlert"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:text="📍 I HAVE ARRIVED AT SITE"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="@color/rail_surface"
+                        android:textColor="@color/rail_cyan"
+                        app:strokeColor="@color/rail_border_cyan"
+                        app:strokeWidth="1dp"
+                        app:cornerRadius="8dp"
+                        android:layout_marginBottom="8dp" />
+
+                    <!-- Step 3: START INSPECTION -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStartInspection"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:text="🔎 START TRACK / OHE INSPECTION"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="@color/rail_surface"
+                        android:textColor="@color/rail_amber"
+                        app:strokeColor="@color/rail_border"
+                        app:strokeWidth="1dp"
+                        app:cornerRadius="8dp"
+                        android:layout_marginBottom="8dp" />
+
+                    <!-- Inspection Remarks Field -->
+                    <EditText
+                        android:id="@+id/etCorrectionRemarks"
+                        android:layout_width="match_parent"
+                        android:layout_height="42dp"
+                        android:background="@drawable/rail_glass_card_bg"
+                        android:hint="Enter inspection remarks / action taken..."
+                        android:textColorHint="@color/text_muted"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11sp"
+                        android:paddingHorizontal="12dp"
+                        android:inputType="text"
+                        android:layout_marginBottom="8dp" />
+
+                    <!-- Step 4: ISSUE CORRECTED -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnIssueCorrected"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:text="✓ ISSUE CORRECTED — SUBMIT FOR VERIFICATION"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="@color/rail_surface"
+                        android:textColor="@color/rail_green"
+                        app:strokeColor="@color/rail_border"
+                        app:strokeWidth="1dp"
+                        app:cornerRadius="8dp"
+                        android:layout_marginBottom="8dp" />
+
+                    <!-- Step 5: VERIFY & CLOSE (Control Room) -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnVerifyClose"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:text="🛡️ VERIFY &amp; CLOSE INCIDENT (CONTROL ROOM)"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="@color/rail_green"
+                        android:textColor="@color/rail_dark"
+                        app:cornerRadius="8dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- VERTICAL ANIMATED RESPONSE TIMELINE CARD -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAlertTimeline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/rail_card"
+                app:strokeColor="@color/rail_border"
+                app:strokeWidth="1dp"
+                app:cardCornerRadius="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tvTimelineHeader"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="RESPONSE LIFECYCLE TIMELINE"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/rail_amber"
+                        android:letterSpacing="0.08"
+                        android:layout_marginBottom="10dp" />
+
+                    <TextView
+                        android:id="@+id/tvAlertTimeline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="● Alert Created by Control Room\n○ Read by Inspection Team\n○ Arrived at Location\n○ Inspection in Progress\n○ Issue Corrected\n○ Verified &amp; Closed"
+                        android:textSize="11sp"
+                        android:textColor="@color/text_primary"
+                        android:fontFamily="monospace"
+                        android:background="@color/rail_surface"
+                        android:padding="12dp"
+                        android:lineSpacingExtra="4dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnClose"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:text="CLOSE DETAILS"
+                android:textSize="12sp"
+                android:backgroundTint="@color/rail_surface"
+                android:textColor="@color/text_secondary"
+                app:strokeColor="@color/rail_border"
+                app:strokeWidth="1dp"
+                app:cornerRadius="8dp" />
+
+        </LinearLayout>
+    </ScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

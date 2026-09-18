@@ -1,0 +1,60 @@
+<resources>
+    <!-- Core Backgrounds (Midnight Navy / Deep Blue) -->
+    <color name="rail_dark">#050811</color>
+    <color name="rail_bg_midnight">#050811</color>
+    <color name="rail_surface">#0A0F1D</color>
+    <color name="rail_card">#0D1527</color>
+    <color name="rail_bg_card">#0D1527</color>
+    <color name="rail_bg_card_translucent">#E60D1527</color>
+    <color name="rail_bg_card_highlight">#131F38</color>
+    <color name="rail_chip_bg">#152238</color>
+
+    <!-- Structural Borders -->
+    <color name="rail_border">#1E293B</color>
+    <color name="rail_border_cyan">#00F0FF</color>
+    <color name="rail_border_cyan_subtle">#3300F0FF</color>
+    <color name="rail_border_purple">#7E22CE</color>
+    <color name="rail_border_violet_subtle">#338B5CF6</color>
+    <color name="rail_border_green_subtle">#3310B981</color>
+    <color name="rail_border_amber_subtle">#33F59E0B</color>
+    <color name="rail_border_red_subtle">#4DEF4444</color>
+
+    <!-- Brand & Accent Colors -->
+    <color name="rail_cyan">#38BDF8</color>
+    <color name="rail_electric_cyan">#00F0FF</color>
+    <color name="rail_cyan_glow">#2600F0FF</color>
+    <color name="rail_sky">#0EA5E9</color>
+
+    <color name="rail_purple">#A855F7</color>
+    <color name="rail_violet">#8B5CF6</color>
+    <color name="rail_violet_dark">#6D28D9</color>
+    <color name="rail_violet_glow">#268B5CF6</color>
+
+    <color name="rail_green">#10B981</color>
+    <color name="rail_green_dark">#059669</color>
+    <color name="rail_green_glow">#2610B981</color>
+
+    <color name="rail_amber">#F59E0B</color>
+    <color name="rail_amber_dark">#D97706</color>
+    <color name="rail_amber_glow">#26F59E0B</color>
+
+    <color name="rail_red">#EF4444</color>
+    <color name="rail_red_dark">#B91C1C</color>
+    <color name="rail_red_glow">#33EF4444</color>
+
+    <!-- Railway Network & Track Elements -->
+    <color name="rail_track_line">#1E293B</color>
+    <color name="rail_track_active">#00F0FF</color>
+    <color name="rail_track_ghat">#F59E0B</color>
+
+    <!-- High-Contrast Text System -->
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_muted">#64748B</color>
+    <color name="text_white">#FFFFFF</color>
+    <color name="text_cyan">#38BDF8</color>
+    <color name="text_electric_cyan">#00F0FF</color>
+    <color name="text_amber">#FBBF24</color>
+    <color name="text_green">#34D399</color>
+    <color name="text_red">#F87171</color>
+</resources>

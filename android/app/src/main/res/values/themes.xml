@@ -1,0 +1,16 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.RailOptAI" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/rail_green</item>
+        <item name="colorPrimaryVariant">@color/rail_green_dark</item>
+        <item name="colorOnPrimary">@color/rail_dark</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/rail_sky</item>
+        <item name="colorSecondaryVariant">@color/rail_sky</item>
+        <item name="colorOnSecondary">@color/rail_dark</item>
+        <!-- Status bar color. -->
+        <item name="android:statusBarColor">@color/rail_dark</item>
+        <item name="android:windowBackground">@color/rail_dark</item>
+    </style>
+</resources>

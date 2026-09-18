@@ -131,6 +131,169 @@ def simulate_manual_vs_ai(tasks: List[Dict[str, Any]], blocks: List[Dict[str, An
     return {"manual": manual, "ai": ai, "improvement": improvement}
 
 
+def simulate_track_closure(
+    zone: str,
+    track_id: str,
+    duration_minutes: int,
+    start_time_iso: str | None,
+    trains: List[Dict[str, Any]],
+    tasks: List[Dict[str, Any]],
+    blocks: List[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Calculates operational impact if a specific track/zone is closed for
+    `duration_minutes`. Dynamically computes affected trains, cascading delays,
+    opportunistic maintenance tasks that can be performed, and optimal alternative windows."""
+    import datetime as dt
+
+    try:
+        start_dt = dt.datetime.fromisoformat(start_time_iso) if start_time_iso else dt.datetime.now()
+    except Exception:
+        start_dt = dt.datetime.now()
+
+    end_dt = start_dt + dt.timedelta(minutes=duration_minutes)
+
+    # 1. Identify affected trains in this zone/window (+ 20 min safety buffer)
+    buffer_min = 20
+    affected_trains = []
+    total_delay_min = 0
+
+    for t in trains:
+        t_zone = t.get("zone", "")
+        # Intersect if same zone or if either is Platform Zone
+        if t_zone != zone and t_zone != "Platform Zone" and zone != "Platform Zone":
+            continue
+
+        try:
+            arr = dt.datetime.fromisoformat(t["arrival_time"])
+            dep = dt.datetime.fromisoformat(t["departure_time"])
+        except Exception:
+            continue
+
+        arr_buf = arr - dt.timedelta(minutes=buffer_min)
+        dep_buf = dep + dt.timedelta(minutes=buffer_min)
+
+        if arr_buf < end_dt and dep_buf > start_dt:
+            # Overlap detected
+            overlap_start = max(arr, start_dt)
+            overlap_end = min(dep, end_dt)
+            overlap_mins = max(10, int((overlap_end - overlap_start).total_seconds() / 60))
+            priority_mult = t.get("operational_priority", 3)
+            train_delay = int(overlap_mins * 0.7 + priority_mult * 8)
+            total_delay_min += train_delay
+
+            action = (
+                "REROUTE TO ADJACENT LOOP" if t.get("train_type") == "Goods / Freight"
+                else "HOLD AT UPSTREAM BLOCK STATION" if priority_mult >= 4
+                else "REGULATE SPEED TO -20 KM/H"
+            )
+
+            affected_trains.append({
+                "train_id": t.get("train_id", ""),
+                "train_name": t.get("train_name", ""),
+                "train_type": t.get("train_type", ""),
+                "priority": priority_mult,
+                "scheduled_arrival": t.get("arrival_time", "")[11:16],
+                "scheduled_departure": t.get("departure_time", "")[11:16],
+                "estimated_delay_minutes": train_delay,
+                "conflict_severity": "HIGH" if priority_mult >= 4 else "MODERATE",
+                "recommended_action": action,
+            })
+
+    # 2. Identify opportunistic maintenance benefits
+    # Tasks in this zone that fit within the duration
+    zone_tasks = [t for t in tasks if t.get("zone") == zone and t.get("status") in ("PENDING", "OVERDUE")]
+    zone_tasks.sort(key=lambda x: -x.get("priority_score", 0))
+
+    utilizable_tasks = []
+    accumulated_dur = 0
+    for zt in zone_tasks:
+        req_dur = zt.get("required_block_duration", 30)
+        if accumulated_dur + req_dur <= duration_minutes:
+            accumulated_dur += req_dur
+            utilizable_tasks.append({
+                "task_id": zt.get("task_id", ""),
+                "asset_id": zt.get("asset_id", ""),
+                "department": zt.get("department", ""),
+                "task_type": zt.get("task_type", ""),
+                "required_duration": req_dur,
+                "priority_score": zt.get("priority_score", 0),
+                "criticality": zt.get("criticality", 1),
+            })
+
+    # 3. Find optimal alternative windows for this track
+    # Search blocks in same zone with lowest train conflicts
+    candidate_blocks = [b for b in blocks if b.get("zone") == zone and b.get("duration", 0) >= duration_minutes]
+    alt_windows = []
+
+    for b in candidate_blocks[:8]:
+        b_start = b.get("start_time", "")
+        # approximate impact by counting overlapping trains for that block
+        b_conflicts = 0
+        try:
+            b_s = dt.datetime.fromisoformat(b["start_time"])
+            b_e = dt.datetime.fromisoformat(b["end_time"])
+            for t in trains:
+                if t.get("zone") == zone:
+                    t_arr = dt.datetime.fromisoformat(t["arrival_time"])
+                    if b_s <= t_arr <= b_e:
+                        b_conflicts += 1
+        except Exception:
+            b_conflicts = 1
+
+        alt_windows.append({
+            "block_id": b.get("block_id", ""),
+            "date": b.get("date", ""),
+            "start_time": b.get("start_time", "")[11:16],
+            "end_time": b.get("end_time", "")[11:16],
+            "duration": b.get("duration", 0),
+            "train_conflicts": b_conflicts,
+            "feasibility_score": max(20, 100 - b_conflicts * 25),
+        })
+
+    alt_windows.sort(key=lambda x: -x["feasibility_score"])
+    best_window = alt_windows[0] if alt_windows else None
+
+    # Overall recommendation
+    if len(affected_trains) == 0:
+        recommendation = f"EXCELLENT WINDOW: Zero train conflicts detected. Fully feasible to execute {len(utilizable_tasks)} tasks."
+        impact_level = "MINIMAL"
+    elif any(t["conflict_severity"] == "HIGH" for t in affected_trains):
+        recommendation = (
+            f"HIGH OPERATIONAL FRICTION: {len(affected_trains)} trains impacted with {total_delay_min} min delay. "
+            f"Recommend shifting to alternative window {best_window['block_id'] if best_window else 'off-peak'}."
+        )
+        impact_level = "HIGH"
+    else:
+        recommendation = (
+            f"MODERATE IMPACT: {len(affected_trains)} passenger/freight trains affected with ~{total_delay_min} min cumulative delay. "
+            f"Feasible if trains are regulated at upstream loops."
+        )
+        impact_level = "MODERATE"
+
+    return {
+        "simulation_type": "OPERATIONAL_TRACK_BLOCK",
+        "zone": zone,
+        "track_id": track_id,
+        "requested_duration_min": duration_minutes,
+        "window_start": start_dt.isoformat(),
+        "window_end": end_dt.isoformat(),
+        "impact_level": impact_level,
+        "total_estimated_delay_min": total_delay_min,
+        "affected_trains_count": len(affected_trains),
+        "affected_trains": affected_trains,
+        "maintenance_benefit": {
+            "eligible_tasks_count": len(utilizable_tasks),
+            "total_duration_utilized_min": accumulated_dur,
+            "utilization_pct": round((accumulated_dur / duration_minutes) * 100, 1) if duration_minutes else 0,
+            "tasks": utilizable_tasks,
+        },
+        "alternative_windows": alt_windows[:4],
+        "recommended_alternative": best_window,
+        "ai_recommendation": recommendation,
+        "disclaimer": "Decision support only. Safety validation and Station Master approval required before execution.",
+    }
+
+
 if __name__ == "__main__":
     from data_generator import generate_all
     from priority_engine import score_all_tasks
