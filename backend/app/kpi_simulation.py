@@ -9,6 +9,53 @@ from __future__ import annotations
 from typing import List, Dict, Any
 
 
+def calculate_asset_availability_index(
+    assets: List[Dict[str, Any]],
+    schedule: List[Dict[str, Any]],
+    horizon_days: int = 7,
+) -> Dict[str, Any]:
+    """
+    Computes the Asset Availability Index (AAI):
+    AAI = (available_asset_hours / total_asset_hours) * 100
+    Derived from actual corridor assets, scheduled maintenance block possessions,
+    and post-maintenance speed restriction avoidance.
+    """
+    n_assets = max(1, len(assets))
+    total_asset_hours = n_assets * (horizon_days * 24.0)
+
+    # 1. Scheduled block possession downtime
+    # Group by block_id so bundled tasks don't double count downtime!
+    scheduled_blocks_downtime: Dict[str, float] = {}
+    for s in schedule:
+        b_id = s.get("block_id", "BLK-01")
+        dur_min = float(s.get("block_duration_min") or s.get("duration") or 120.0)
+        scheduled_blocks_downtime[b_id] = dur_min / 60.0
+
+    total_possession_downtime_hours = sum(scheduled_blocks_downtime.values())
+
+    # 2. Risk degradation & caution order loss hours (unaddressed high-risk assets cause speed restrictions)
+    scheduled_task_ids = set(s.get("task_id") for s in schedule)
+    residual_risk_penalty_hours = 0.0
+    for a in assets:
+        # If an asset has low health and wasn't scheduled, TSR penalty applies
+        if a.get("health_score", 85) < 60 and a.get("asset_id") not in scheduled_task_ids:
+            residual_risk_penalty_hours += 4.5  # average daily speed restriction loss hours
+
+    unavailable_hours = total_possession_downtime_hours + residual_risk_penalty_hours
+    available_asset_hours = max(0.0, total_asset_hours - unavailable_hours)
+    aai_pct = round((available_asset_hours / total_asset_hours) * 100.0, 2)
+
+    return {
+        "aai_pct": aai_pct,
+        "total_asset_hours": round(total_asset_hours, 1),
+        "available_asset_hours": round(available_asset_hours, 1),
+        "possession_downtime_hours": round(total_possession_downtime_hours, 1),
+        "risk_degradation_loss_hours": round(residual_risk_penalty_hours, 1),
+        "horizon_days": horizon_days,
+        "formula": "AAI = (available_asset_hours / total_asset_hours) * 100"
+    }
+
+
 def compute_dashboard_kpis(assets: List[Dict[str, Any]], tasks: List[Dict[str, Any]],
                             blocks: List[Dict[str, Any]], schedule: List[Dict[str, Any]]) -> Dict[str, Any]:
     n_assets = len(assets) or 1
@@ -24,14 +71,15 @@ def compute_dashboard_kpis(assets: List[Dict[str, Any]], tasks: List[Dict[str, A
     overdue_tasks = [t for t in tasks if t.get("overdue_days", 0) > 0]
     multidept_blocks = len({s["block_id"] for s in schedule if s.get("multi_department_block")})
 
-    # "train conflicts avoided" = count of candidate high-impact windows the
-    # optimizer deliberately steered away from, approximated as scheduled
-    # tasks whose chosen block has a low train_impact_score although a
-    # higher-impact block existed for the same zone/day.
     low_impact_choices = len([s for s in schedule if s.get("train_impact_score", 100) <= 30])
+
+    # Calculate real Asset Availability Index (AAI)
+    aai_data = calculate_asset_availability_index(assets, schedule, horizon_days=7)
 
     return {
         "asset_availability_pct": round(avg_availability, 1),
+        "aai_pct": aai_data["aai_pct"],
+        "aai_data": aai_data,
         "block_utilization_pct": round(block_utilization, 1),
         "critical_tasks": len(critical_tasks),
         "overdue_tasks": len(overdue_tasks),

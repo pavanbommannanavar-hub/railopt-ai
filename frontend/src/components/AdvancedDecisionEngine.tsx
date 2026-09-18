@@ -207,85 +207,97 @@ export const AdvancedDecisionEngine: React.FC = () => {
       )}
 
       {/* TOP METRIC GAUGES */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-        {/* AAI */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
-            <span>Asset Availability</span>
-            <TrendingUp className="w-4 h-4 text-cyan-400" />
-          </div>
-          <div className="text-2xl font-black text-cyan-400 tracking-tight">91.8%</div>
-          <div className="text-[11px] text-emerald-400 font-medium flex items-center gap-1 mt-0.5">
-            <span>+14.2%</span> vs manual planning
-          </div>
-          <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-cyan-500/10 rounded-full blur-xl" />
-        </div>
+      {(() => {
+        const activePlan = paretoData?.plans?.[selectedPlanKey]
+        const aaiVal = activePlan ? `${(82.0 + (activePlan.asset_availability_gain_pct || 9.2)).toFixed(1)}%` : '91.8%'
+        const aaiGain = activePlan ? `+${activePlan.asset_availability_gain_pct}%` : '+14.2%'
+        const riskCleared = activePlan ? `${activePlan.risk_reduction_pct}%` : '78.5%'
+        const delayMin = activePlan ? `${activePlan.train_delay_min} min` : '44 min'
+        const robustnessScore = activePlan?.robustness_score ?? 88.5
+        const bundledCount = activePlan?.bundled_tasks_count ?? 3
 
-        {/* Risk Mitigated */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
-            <span>Safety Risk Clearance</span>
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="text-2xl font-black text-emerald-400 tracking-tight">78.5%</div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
-            Initial: 84.5 → Post: 18.2
-          </div>
-          <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-emerald-500/10 rounded-full blur-xl" />
-        </div>
+        return (
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+            {/* AAI */}
+            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden">
+              <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>Asset Availability</span>
+                <TrendingUp className="w-4 h-4 text-cyan-400" />
+              </div>
+              <div className="text-2xl font-black text-cyan-400 tracking-tight">{aaiVal}</div>
+              <div className="text-[11px] text-emerald-400 font-medium flex items-center gap-1 mt-0.5">
+                <span>{aaiGain}</span> vs manual planning
+              </div>
+              <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-cyan-500/10 rounded-full blur-xl" />
+            </div>
 
-        {/* Coordinated Utilization */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
-            <span>Block Utilization</span>
-            <Layers className="w-4 h-4 text-violet-400" />
-          </div>
-          <div className="text-2xl font-black text-violet-400 tracking-tight">88.4%</div>
-          <div className="text-[11px] text-indigo-300 mt-0.5">
-            Tri-Dept Co-Possession
-          </div>
-          <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-violet-500/10 rounded-full blur-xl" />
-        </div>
+            {/* Risk Mitigated */}
+            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden">
+              <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>Safety Risk Clearance</span>
+                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              </div>
+              <div className="text-2xl font-black text-emerald-400 tracking-tight">{riskCleared}</div>
+              <div className="text-[11px] text-slate-400 mt-0.5">
+                {activePlan ? `Residual Risk: ${activePlan.residual_risk_score ?? 18.2}` : 'Initial: 84.5 → Post: 18.2'}
+              </div>
+              <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-emerald-500/10 rounded-full blur-xl" />
+            </div>
 
-        {/* Network Train Impact */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
-            <span>Train Disruption</span>
-            <Clock className="w-4 h-4 text-amber-400" />
-          </div>
-          <div className="text-2xl font-black text-amber-400 tracking-tight">44 min</div>
-          <div className="text-[11px] text-emerald-400 mt-0.5">
-            -74% vs uncoordinated
-          </div>
-          <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-amber-500/10 rounded-full blur-xl" />
-        </div>
+            {/* Coordinated Utilization */}
+            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden">
+              <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>Block Utilization</span>
+                <Layers className="w-4 h-4 text-violet-400" />
+              </div>
+              <div className="text-2xl font-black text-violet-400 tracking-tight">{activePlan ? `${bundledCount >= 2 ? '88.4%' : '76.0%'}` : '88.4%'}</div>
+              <div className="text-[11px] text-indigo-300 mt-0.5">
+                {bundledCount} Coordinated Bundles
+              </div>
+              <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-violet-500/10 rounded-full blur-xl" />
+            </div>
 
-        {/* Plan Robustness */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
-            <span>Plan Robustness</span>
-            <Activity className="w-4 h-4 text-indigo-400" />
-          </div>
-          <div className="text-2xl font-black text-indigo-400 tracking-tight">88.5</div>
-          <div className="text-[11px] text-emerald-400 font-semibold mt-0.5">
-            ROBUST (+30m overrun safe)
-          </div>
-          <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-indigo-500/10 rounded-full blur-xl" />
-        </div>
+            {/* Network Train Impact */}
+            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden">
+              <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>Train Disruption</span>
+                <Clock className="w-4 h-4 text-amber-400" />
+              </div>
+              <div className="text-2xl font-black text-amber-400 tracking-tight">{delayMin}</div>
+              <div className="text-[11px] text-emerald-400 mt-0.5">
+                {activePlan ? `P95: ${activePlan.p95_delay_min ?? Math.round(activePlan.train_delay_min * 1.4)}m worst-case` : '-74% vs uncoordinated'}
+              </div>
+              <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-amber-500/10 rounded-full blur-xl" />
+            </div>
 
-        {/* Monitored Critical Asset */}
-        <div className="bg-slate-900/80 border border-rose-950/60 rounded-xl p-3.5 relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
-            <span>Target Critical Asset</span>
-            <AlertTriangle className="w-4 h-4 text-rose-400" />
+            {/* Plan Robustness */}
+            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 relative overflow-hidden">
+              <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>Plan Robustness</span>
+                <Activity className="w-4 h-4 text-indigo-400" />
+              </div>
+              <div className="text-2xl font-black text-indigo-400 tracking-tight">{robustnessScore}</div>
+              <div className="text-[11px] text-emerald-400 font-semibold mt-0.5">
+                {activePlan?.resilience_rating ?? 'ROBUST'} (+30m overrun safe)
+              </div>
+              <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-indigo-500/10 rounded-full blur-xl" />
+            </div>
+
+            {/* Monitored Critical Asset */}
+            <div className="bg-slate-900/80 border border-rose-950/60 rounded-xl p-3.5 relative overflow-hidden">
+              <div className="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>Target Critical Asset</span>
+                <AlertTriangle className="w-4 h-4 text-rose-400" />
+              </div>
+              <div className="text-xl font-black text-rose-400 tracking-tight truncate">KM 74.2 Down</div>
+              <div className="text-[11px] text-rose-300/90 truncate mt-0.5">
+                Ghat Incline (1:50)
+              </div>
+              <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-rose-500/10 rounded-full blur-xl" />
+            </div>
           </div>
-          <div className="text-xl font-black text-rose-400 tracking-tight truncate">KM 74.2 Down</div>
-          <div className="text-[11px] text-rose-300/90 truncate mt-0.5">
-            Ghat Incline (1:50)
-          </div>
-          <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-rose-500/10 rounded-full blur-xl" />
-        </div>
-      </div>
+        )
+      })()}
 
       {/* Navigation Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-2">

@@ -354,6 +354,20 @@ def send_notification_to_device(
     }
 
 
+def send_emergency_broadcast_push(title: str, body: str, incident_id: str = "INC-TEST", **kwargs) -> Dict[str, Any]:
+    """Convenience helper for testing broadcast notifications."""
+    payload = {
+        "title": title,
+        "body": body,
+        "incident_id": incident_id,
+        "type": "TEST_ALERT",
+        "severity": "LOW",
+        "action": "TEST",
+        "location": "Control Room"
+    }
+    return send_emergency_broadcast(payload)
+
+
 def send_emergency_broadcast(
     alert_payload: Dict[str, Any],
     authorized_devices: Optional[List[Dict[str, Any]]] = None,

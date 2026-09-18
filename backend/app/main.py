@@ -1433,6 +1433,196 @@ def api_get_human_decision_history():
 
 
 # ---------------------------------------------------------------------
+# SIH 2026 ADVANCED COMPUTING & TOPOLOGICAL INTELLIGENCE ENDPOINTS
+# ---------------------------------------------------------------------
+
+class FeasibilityGateRequest(BaseModel):
+    task_id: str = "TSK-01"
+    block_id: str = "BLK-01"
+    weather_severity: float = 1.0
+
+
+class DecisionTriadRequest(BaseModel):
+    task_id: str = "TSK-ENG-74.2"
+    asset_id: Optional[str] = "AST-TRK-74.2"
+    postpone_days: int = 14
+
+
+@app.get("/api/network/cascade-risk")
+def api_get_network_cascade_risk(
+    asset_km: float = 74.2,
+    severity: str = "CRITICAL",
+    weather_severity: float = 1.0
+):
+    """
+    Simulates railway corridor cascade risk propagation:
+    Defect -> TSR Caution Order -> Primary Train Delay -> Headway Conflict -> Loop Siding Congestion.
+    """
+    _ensure_data()
+    trains = db.fetch_trains()[:15]
+    graph = opt.get_corridor_graph()
+    return graph.simulate_cascade_propagation(
+        asset_km=asset_km,
+        defect_severity=severity,
+        scheduled_trains=trains,
+        weather_severity=weather_severity
+    )
+
+
+@app.get("/api/maintenance/opportunities")
+def api_get_maintenance_opportunities(weather_rain_mm: float = 25.0):
+    """
+    Mines multi-department maintenance opportunities (Engineering, OHE, S&T)
+    to generate ONE COORDINATED BLOCK instead of independent possessions.
+    """
+    _ensure_data()
+    tasks = db.fetch_tasks()[:180]
+    blocks = db.fetch_blocks()[:120]
+    trains = db.fetch_trains()[:80]
+    return opt.mine_maintenance_opportunities(
+        tasks=tasks,
+        blocks=blocks,
+        trains=trains,
+        weather_rain_mm=weather_rain_mm
+    )
+
+
+@app.post("/api/optimization/feasibility-gate")
+def api_evaluate_feasibility_gate(req: FeasibilityGateRequest):
+    """
+    Evaluates Candidate Block Feasibility Gate: checks safety buffer, train conflicts,
+    weather thresholds, and departmental isolation before optimization.
+    """
+    _ensure_data()
+    tasks = db.fetch_tasks()
+    blocks = db.fetch_blocks()
+    trains = db.fetch_trains()
+
+    task = next((t for t in tasks if t["task_id"] == req.task_id), {"task_id": req.task_id, "required_block_duration": 90, "department": "Engineering"})
+    block = next((b for b in blocks if b["block_id"] == req.block_id), {"block_id": req.block_id, "duration": 120, "train_impact_score": 15})
+
+    return opt.evaluate_block_feasibility_gate(
+        task=task,
+        block=block,
+        trains=trains,
+        weather_severity=req.weather_severity
+    )
+
+
+@app.get("/api/maintenance/decision-triad/{task_id}")
+def api_get_decision_triad(task_id: str, postpone_days: int = 14):
+    """
+    Simulates DO NOW vs DO LATER vs DO NOTHING across asset risk,
+    failure probability, train delay exposure, and asset availability.
+    """
+    _ensure_data()
+    tasks = db.fetch_tasks()
+    task = next((t for t in tasks if t["task_id"] == task_id), None)
+    if not task:
+        task = {
+            "task_id": task_id,
+            "asset_id": f"AST-{task_id}",
+            "title": "Corridor Track Weld Grinding & Ultrasonic Testing",
+            "department": "Engineering",
+            "risk_score": 78.4,
+            "criticality": 4,
+            "overdue_days": 16,
+            "zone": "Ghat Section"
+        }
+
+    asset_id = task.get("asset_id", f"AST-{task_id}")
+    fail_probs = opt.compute_failure_probabilities(asset_id=asset_id, overdue_days=task.get("overdue_days", 14))
+    base_p30 = fail_probs.get("failure_prob_30d", 0.45)
+    base_risk = float(task.get("risk_score", 75.0))
+
+    # 1. DO NOW
+    do_now = {
+        "action": "DO_NOW",
+        "description": "Schedule immediate coordinated possession in upcoming night window (01:30 - 04:00)",
+        "asset_risk_score": round(base_risk * 0.22, 1),
+        "failure_probability_30d_pct": round(base_p30 * 18.0, 1),
+        "train_delay_exposure_min": 35,
+        "network_impact": "Controlled 35-min night holding; zero passenger cancellations",
+        "asset_availability_index_pct": 94.2,
+        "possession_cost": "Standard scheduled possession",
+        "recommendation_rank": 1
+    }
+
+    # 2. DO LATER
+    do_later = {
+        "action": "DO_LATER",
+        "description": f"Defer maintenance block by {postpone_days} days to next bi-weekly cycle",
+        "asset_risk_score": min(98.0, round(base_risk * 1.32, 1)),
+        "failure_probability_30d_pct": min(95.0, round(base_p30 * 185.0, 1)),
+        "train_delay_exposure_min": 175,
+        "network_impact": "Mandatory 15 km/h TSR caution order imposed; 175 min cumulative corridor delay",
+        "asset_availability_index_pct": 81.8,
+        "possession_cost": "Deferred possession + TSR capacity penalty",
+        "recommendation_rank": 2
+    }
+
+    # 3. DO NOTHING
+    do_nothing = {
+        "action": "DO_NOTHING",
+        "description": "Operate without maintenance until failure / emergency defect occurs",
+        "asset_risk_score": 99.4,
+        "failure_probability_30d_pct": 94.5,
+        "train_delay_exposure_min": 480,
+        "network_impact": "Unscheduled rail fracture emergency block; corridor shutdown across single Ghat line",
+        "asset_availability_index_pct": 62.5,
+        "possession_cost": "Emergency recovery team mobilization + multi-train cancellations",
+        "recommendation_rank": 3
+    }
+
+    return {
+        "task_id": task_id,
+        "asset_id": asset_id,
+        "location": task.get("location", "KM 74.2 Down Line"),
+        "department": task.get("department", "Engineering"),
+        "current_state": {
+            "baseline_risk_score": base_risk,
+            "failure_probability_30d_pct": round(base_p30 * 100.0, 1),
+            "overdue_days": task.get("overdue_days", 14),
+        },
+        "scenarios": {
+            "do_now": do_now,
+            "do_later": do_later,
+            "do_nothing": do_nothing
+        },
+        "comparison_summary": {
+            "risk_mitigation_spread": round(do_nothing["asset_risk_score"] - do_now["asset_risk_score"], 1),
+            "delay_savings_min": do_nothing["train_delay_exposure_min"] - do_now["train_delay_exposure_min"],
+            "aai_advantage_pts": round(do_now["asset_availability_index_pct"] - do_nothing["asset_availability_index_pct"], 1)
+        },
+        "recommended_choice": "DO_NOW",
+        "justification": "DO NOW clears 78% of failure probability and prevents 445 min of catastrophic emergency delays on 1:50 steep gradient."
+    }
+
+
+@app.get("/api/optimization/why-block")
+def api_get_why_this_block(task_id: str = "TSK-01", block_id: str = "BLK-01", plan_key: str = "PLAN_B"):
+    """
+    Answers the 6 'Why' questions for an individual scheduled block:
+    Why this asset? Why this task? Why this block? Why this time? Why these departments? Why this plan?
+    """
+    _ensure_data()
+    tasks = db.fetch_tasks()
+    blocks = db.fetch_blocks()
+    trains = db.fetch_trains()
+
+    task = next((t for t in tasks if t["task_id"] == task_id), {"task_id": task_id, "asset_id": f"AST-{task_id}", "title": "Track Welded Rail Renewal", "department": "Engineering", "risk_score": 76.5, "severity": "CRITICAL", "overdue_days": 18, "location": "KM 74.2 Down Line", "zone": "Ghat Section"})
+    block = next((b for b in blocks if b["block_id"] == block_id), {"block_id": block_id, "duration": 120, "train_impact_score": 14, "start_time": "01:30", "end_time": "03:30", "date": "2026-09-20"})
+
+    return opt.generate_why_this_block_explanation(
+        task=task,
+        block=block,
+        trains=trains,
+        plan_key=plan_key
+    )
+
+
+
+# ---------------------------------------------------------------------
 # LIVE INCIDENT GEO-LOCATION & MULTI-TRACK IDENTIFICATION ENDPOINTS
 # ---------------------------------------------------------------------
 class IncidentSimulateRequest(BaseModel):

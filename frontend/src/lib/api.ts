@@ -899,6 +899,37 @@ export const api = {
     req<LiveIncident>('/sensor-fusion/simulate-scenario', { method: 'POST', body: JSON.stringify({ scenario_id }) }),
   getSensorIncidentTypes: () =>
     req<{ incident_types: Record<string, IncidentSensorMappingItem>; scenarios: MultiSensorScenario[] }>('/sensor-fusion/incident-types'),
+
+  // SIH 2026 Targeted Upgrade: Railway Network & Opportunity Mining APIs
+  getNetworkCascadeRisk: (params?: { asset_km?: number; severity?: string; weather_severity?: number }) => {
+    const q = new URLSearchParams()
+    if (params?.asset_km !== undefined) q.append('asset_km', params.asset_km.toString())
+    if (params?.severity) q.append('severity', params.severity)
+    if (params?.weather_severity !== undefined) q.append('weather_severity', params.weather_severity.toString())
+    return req<NetworkCascadeRiskResponse>(`/network/cascade-risk?${q.toString()}`)
+  },
+
+  getMaintenanceOpportunities: (params?: { weather_rain_mm?: number }) => {
+    const q = new URLSearchParams()
+    if (params?.weather_rain_mm !== undefined) q.append('weather_rain_mm', params.weather_rain_mm.toString())
+    return req<MaintenanceOpportunitiesResponse>(`/maintenance/opportunities?${q.toString()}`)
+  },
+
+  evaluateFeasibilityGate: (params: {
+    task_id: string
+    block_id: string
+    safety_buffer_min?: number
+    weather_severity?: number
+    ohe_isolated?: boolean
+  }) => req<BlockFeasibilityGateResponse>('/optimization/feasibility-gate', { method: 'POST', body: JSON.stringify(params) }),
+
+  getDecisionTriad: (taskId: string, postponeDays = 14) =>
+    req<DecisionTriadResponse>(`/maintenance/decision-triad/${taskId}?postpone_days=${postponeDays}`),
+
+  getWhyThisBlock: (taskId: string, blockId: string, planKey = 'PLAN_B') => {
+    const q = new URLSearchParams({ task_id: taskId, block_id: blockId, plan_key: planKey })
+    return req<WhyThisBlockResponse>(`/optimization/why-block?${q.toString()}`)
+  },
 }
 
 export interface TrackBlockWhatIfResponse {
@@ -1389,6 +1420,9 @@ export interface ParetoPlanItem {
   asset_availability_gain_pct: number
   train_delay_min: number
   robustness_score: number
+  residual_risk_score?: number
+  p95_delay_min?: number
+  resilience_rating?: string
   schedule: Array<{
     task_id: string
     asset_id: string
@@ -1786,4 +1820,177 @@ export interface IncidentSensorMappingItem {
   default_severity: string
   fusion_rationale: string
 }
+
+// ---------------------------------------------------------------------
+// SIH 2026 TARGETED UPGRADE INTERFACES
+// ---------------------------------------------------------------------
+export interface NetworkCascadeRiskResponse {
+  asset_km: number
+  defect_severity: string
+  weather_severity: number
+  caution_order: {
+    tsr_speed_kmh: number
+    normal_speed_kmh: number
+    zone: string
+    active: boolean
+  }
+  primary_delay_impact: {
+    trains_affected_count: number
+    cumulative_primary_delay_min: number
+    sample_trains: Array<{
+      train_id: string
+      name: string
+      type: string
+      normal_time_min: number
+      tsr_time_min: number
+      delay_min: number
+    }>
+  }
+  cascade_propagation: {
+    propagated_network_delay_min: number
+    headway_knock_on_events: number
+    affected_nodes: string[]
+    propagation_summary: string
+  }
+  loop_siding_congestion: {
+    congested_stations: Array<{
+      station_id: string
+      name: string
+      loop_lines_total: number
+      occupied_loops: number
+      available_loops: number
+      status: string
+    }>
+    ghat_bottleneck_warning: boolean
+  }
+  total_network_delay_min: number
+  risk_classification: string
+  provenance: string
+}
+
+export interface MaintenanceOpportunityCandidate {
+  block_id: string
+  date: string
+  time_window: string
+  duration_min: number
+  train_impact_score: number
+  train_conflicts: number
+  opportunity_score: number
+  score_breakdown: Record<string, number>
+  bundled_tasks: Array<{
+    task_id: string
+    department: string
+    task_type: string
+    duration_min: number
+    risk_score: number
+    location: string
+  }>
+  department_coverage: string[]
+  utilization_pct: number
+  suitability: string
+}
+
+export interface MaintenanceOpportunitiesResponse {
+  mined_opportunities_count: number
+  weather_condition: {
+    rainfall_mm: number
+    weather_safe_for_ohe: boolean
+  }
+  high_priority_candidates: MaintenanceOpportunityCandidate[]
+  coordination_benefit_summary: {
+    independent_possession_hours: number
+    coordinated_possession_hours: number
+    track_possession_hours_saved: number
+    efficiency_gain_pct: number
+    disruption_reduction_pct: number
+  }
+  provenance: string
+}
+
+export interface BlockFeasibilityGateResponse {
+  status: string
+  block_id: string
+  task_id: string
+  duration_gate: {
+    passed: boolean
+    required_duration: number
+    available_duration: number
+    slack_minutes: number
+  }
+  safety_buffer_gate: {
+    passed: boolean
+    safety_buffer_min: number
+    required_buffer_min: number
+  }
+  train_conflict_gate: {
+    passed: boolean
+    train_impact_score: number
+    allowable_impact: number
+    conflicting_trains_count: number
+  }
+  weather_gate: {
+    passed: boolean
+    weather_severity: number
+    max_allowable: number
+  }
+  ohe_isolation_gate: {
+    passed: boolean
+    ohe_isolated: boolean
+    power_shutdown_protocol_verified: boolean
+  }
+  overall_gate_passed: boolean
+  advisory: string
+}
+
+export interface DecisionTriadScenario {
+  action: 'DO_NOW' | 'DO_LATER' | 'DO_NOTHING'
+  description: string
+  asset_risk_score: number
+  failure_probability_30d_pct: number
+  train_delay_exposure_min: number
+  network_impact: string
+  asset_availability_index_pct: number
+  possession_cost: string
+  recommendation_rank: number
+}
+
+export interface DecisionTriadResponse {
+  task_id: string
+  asset_id: string
+  location: string
+  department: string
+  current_state: {
+    baseline_risk_score: number
+    failure_probability_30d_pct: number
+    overdue_days: number
+  }
+  scenarios: {
+    do_now: DecisionTriadScenario
+    do_later: DecisionTriadScenario
+    do_nothing: DecisionTriadScenario
+  }
+  comparison_summary: {
+    risk_mitigation_spread: number
+    delay_savings_min: number
+    aai_advantage_pts: number
+  }
+  recommended_choice: string
+  justification: string
+}
+
+export interface WhyThisBlockResponse {
+  task_id: string
+  block_id: string
+  plan_key: string
+  why_this_asset: string
+  why_this_task: string
+  why_this_block: string
+  why_this_time: string
+  why_these_departments: string
+  why_this_plan: string
+  opportunity_utility_score: number
+  safety_score: number
+  feasibility_gate_cleared: boolean
+}
+
 

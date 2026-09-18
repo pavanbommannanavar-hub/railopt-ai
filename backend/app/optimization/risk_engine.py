@@ -23,9 +23,13 @@ def calculate_multidimensional_risk_score(
     traffic_trains_per_day: int = 24,
     is_ghat_section: bool = True,
     historical_recurrence_count: int = 0,
+    iot_vibration_anomaly: float = 0.0,
+    iot_tilt_deg: float = 0.0,
+    rainfall_mm_24h: float = 25.0,
 ) -> Dict[str, Any]:
     """
-    Computes a 0-100 multidimensional risk score with transparent contributor weights.
+    Computes a 0-100 multidimensional risk score with transparent contributor weights,
+    incorporating real-time IoT sensor stress and topological cascade propagation.
     """
     # 1. Component Raw Scores (0-100 scale)
     p_fail_comp = min(100.0, failure_probability * 100.0)
@@ -36,15 +40,18 @@ def calculate_multidimensional_risk_score(
     # Traffic exposure (express trains + freight rakes)
     traffic_comp = min(100.0, (traffic_trains_per_day / 35.0) * 100.0)
     
-    # Degradation rate based on overdue days and defect count
+    # Degradation rate based on overdue days and defect count + sensor vibration anomaly
     overdue_days = int(asset.get("overdue_days", 0))
-    degradation_comp = min(100.0, (overdue_days * 1.5) + (defect_count * 15.0))
+    degradation_comp = min(100.0, (overdue_days * 1.5) + (defect_count * 15.0) + (iot_vibration_anomaly * 20.0))
     
     # Historical recurrence factor
     recurrence_comp = min(100.0, historical_recurrence_count * 28.0)
     
-    # Environmental exposure (Western Ghats 1:50 steep grade, high monsoon rainfall)
-    env_comp = 85.0 if is_ghat_section else 35.0
+    # Environmental exposure (Western Ghats 1:50 steep grade, high monsoon rainfall, geotechnical tilt)
+    base_env = 80.0 if is_ghat_section else 30.0
+    rain_env = min(20.0, rainfall_mm_24h / 10.0)
+    tilt_env = min(15.0, iot_tilt_deg * 10.0)
+    env_comp = min(100.0, base_env + rain_env + tilt_env)
     
     # 2. Weighted Blend
     # Weights sum to 1.0
@@ -254,3 +261,21 @@ def compute_maintenance_priority(
     res["maintenance_priority"] = res["priority_category"]
     res["priority_index"] = res["priority_score"]
     return res
+
+
+def calculate_asset_cascade_risk(
+    asset_km: float,
+    defect_severity: str = "CRITICAL",
+    weather_severity: float = 1.0,
+) -> Dict[str, Any]:
+    """
+    Evaluates cascade risk propagation through the railway corridor network graph.
+    """
+    from app.optimization.network_graph import get_corridor_graph
+    graph = get_corridor_graph()
+    return graph.simulate_cascade_propagation(
+        asset_km=asset_km,
+        defect_severity=defect_severity,
+        weather_severity=weather_severity
+    )
+

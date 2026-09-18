@@ -141,28 +141,178 @@ def bundle_tasks_for_possession(
     )
 
 
-def find_coordinated_possession_windows(
-    zone: str = "Ghat Section",
-    date: Optional[str] = None
+def calculate_maintenance_opportunity_score(
+    asset_risk: float,
+    train_window_compat: float,
+    dept_compat: float,
+    weather_suitability: float,
+    deadline_pressure: float,
+    network_impact_reduction: float,
+    weights: Optional[Dict[str, float]] = None,
+) -> Dict[str, Any]:
+    """
+    Computes dynamic Maintenance Opportunity Score (0-100) based on configurable factors:
+    - Asset Risk (0-100)
+    - Train Window Compatibility (0-100)
+    - Department Compatibility (0-100)
+    - Weather Suitability (0-100)
+    - Deadline / Overdue Pressure (0-100)
+    - Network Impact Reduction (0-100)
+    """
+    w = weights or {
+        "w_risk": 0.25,
+        "w_window": 0.20,
+        "w_dept": 0.20,
+        "w_weather": 0.15,
+        "w_urgency": 0.10,
+        "w_network": 0.10,
+    }
+    
+    total_w = sum(w.values()) or 1.0
+    raw_score = (
+        w["w_risk"] * asset_risk +
+        w["w_window"] * train_window_compat +
+        w["w_dept"] * dept_compat +
+        w["w_weather"] * weather_suitability +
+        w["w_urgency"] * deadline_pressure +
+        w["w_network"] * network_impact_reduction
+    ) / total_w
+    
+    opportunity_score = round(max(5.0, min(99.5, raw_score)), 1)
+    
+    contributors = {
+        "asset_risk": round((w["w_risk"] * asset_risk / (raw_score or 1.0)) * 100, 1),
+        "train_window_compatibility": round((w["w_window"] * train_window_compat / (raw_score or 1.0)) * 100, 1),
+        "department_compatibility": round((w["w_dept"] * dept_compat / (raw_score or 1.0)) * 100, 1),
+        "weather_suitability": round((w["w_weather"] * weather_suitability / (raw_score or 1.0)) * 100, 1),
+        "deadline_pressure": round((w["w_urgency"] * deadline_pressure / (raw_score or 1.0)) * 100, 1),
+        "network_impact_reduction": round((w["w_network"] * network_impact_reduction / (raw_score or 1.0)) * 100, 1),
+    }
+    
+    if opportunity_score >= 80.0:
+        recommendation = "HIGH_SYNERGY_BUNDLE (Immediate combined possession recommended)"
+    elif opportunity_score >= 60.0:
+        recommendation = "MODERATE_SYNERGY_BUNDLE (Feasible joint possession)"
+    else:
+        recommendation = "INDEPENDENT_PREFERRED (Schedule as separate departmental windows)"
+        
+    return {
+        "opportunity_score": opportunity_score,
+        "recommendation": recommendation,
+        "contributors": contributors,
+        "weights_used": w
+    }
+
+
+def mine_maintenance_opportunities(
+    tasks: List[Dict[str, Any]],
+    blocks: List[Dict[str, Any]],
+    trains: List[Dict[str, Any]],
+    weather_rain_mm: float = 25.0,
+    weights: Optional[Dict[str, float]] = None,
 ) -> List[Dict[str, Any]]:
-    """Generates feasible multi-department possession time slots."""
-    return [
-        {
-            "window_id": f"WIN-{zone[:3]}-01",
+    """
+    Searches across all pending/overdue departmental maintenance jobs (Engineering,
+    Traction OHE, S&T, Civil) to identify compatible jobs that can be combined into
+    ONE COORDINATED BLOCK instead of independent possessions.
+    """
+    # Group tasks by zone / section
+    by_zone: Dict[str, List[Dict[str, Any]]] = {}
+    for t in tasks:
+        if t.get("status") in ("COMPLETED", "CANCELLED"):
+            continue
+        z = t.get("zone") or t.get("section") or "Main Line"
+        by_zone.setdefault(z, []).append(t)
+        
+    opportunities = []
+    
+    for zone, zone_tasks in by_zone.items():
+        if len(zone_tasks) < 2:
+            continue
+            
+        depts = sorted(list(set(t.get("department", "Engineering") for t in zone_tasks)))
+        is_multi_dept = len(depts) >= 2
+        
+        # Check compatibility across all department pairs
+        dept_compat_score = 90.0 if is_multi_dept else 50.0
+        isolation_notes = []
+        for i in range(len(depts)):
+            for j in range(i + 1, len(depts)):
+                comp, proto, syn = check_department_compatibility(depts[i], depts[j])
+                isolation_notes.append(f"{depts[i]} + {depts[j]}: {proto}")
+                
+        # Candidate block window compatibility
+        zone_blocks = [b for b in blocks if b.get("zone") == zone and b.get("availability_status") == "AVAILABLE"]
+        best_block = zone_blocks[0] if zone_blocks else (blocks[0] if blocks else None)
+        avail_duration = best_block.get("duration", 180) if best_block else 180
+        
+        # Calculate individual vs bundled durations
+        total_individual_duration = sum(t.get("required_block_duration", 60) for t in zone_tasks[:5])
+        dept_max_durations = [sum(t.get("required_block_duration", 45) for t in zone_tasks[:5] if t.get("department") == d) for d in depts]
+        combined_duration = min(avail_duration, max(dept_max_durations or [60]) + 20)
+        
+        window_compat = min(100.0, (avail_duration / max(1, combined_duration)) * 85.0)
+        
+        # Asset risk & deadline pressure
+        avg_risk = sum(t.get("risk_score", 45.0) for t in zone_tasks[:5]) / max(1, len(zone_tasks[:5]))
+        max_overdue = max((t.get("overdue_days", 0) for t in zone_tasks[:5]), default=0)
+        deadline_pressure = min(100.0, max_overdue * 5.0 + 20.0)
+        
+        # Weather suitability (heavy rain penalizes electrical OHE & track welding)
+        weather_suitability = max(10.0, 100.0 - (weather_rain_mm * 0.75))
+        
+        # Network impact reduction
+        possessions_avoided = max(0, len(zone_tasks[:5]) - 1)
+        minutes_saved = max(0, total_individual_duration - combined_duration)
+        impact_reduction = min(100.0, possessions_avoided * 28.0)
+        
+        opp_eval = calculate_maintenance_opportunity_score(
+            asset_risk=avg_risk,
+            train_window_compat=window_compat,
+            dept_compat=dept_compat_score,
+            weather_suitability=weather_suitability,
+            deadline_pressure=deadline_pressure,
+            network_impact_reduction=impact_reduction,
+            weights=weights
+        )
+        
+        opportunities.append({
+            "opportunity_id": f"OPP-{zone[:4].upper()}-{len(opportunities)+1}",
             "zone": zone,
-            "start_time": "01:30",
-            "end_time": "04:00",
-            "duration_min": 150,
-            "type": "NIGHT_MEGA_WINDOW",
-            "recommended_for": ["Engineering", "Traction OHE", "S&T"]
-        },
-        {
-            "window_id": f"WIN-{zone[:3]}-02",
-            "zone": zone,
-            "start_time": "11:00",
-            "end_time": "13:00",
-            "duration_min": 120,
-            "type": "OFF_PEAK_DAY_WINDOW",
-            "recommended_for": ["Engineering", "S&T"]
-        }
-    ]
+            "opportunity_score": opp_eval["opportunity_score"],
+            "recommendation": opp_eval["recommendation"],
+            "departments": depts,
+            "is_tri_department": len(depts) >= 3,
+            "tasks_count": len(zone_tasks[:5]),
+            "tasks": [
+                {
+                    "task_id": t.get("task_id"),
+                    "title": t.get("title") or t.get("task_id"),
+                    "department": t.get("department"),
+                    "required_duration_min": t.get("required_block_duration", 60),
+                    "risk_score": t.get("risk_score", 40.0),
+                    "severity": t.get("severity", "MEDIUM")
+                }
+                for t in zone_tasks[:5]
+            ],
+            "individual_possessions_count": len(zone_tasks[:5]),
+            "coordinated_possessions_count": 1,
+            "possessions_saved": possessions_avoided,
+            "individual_total_duration_min": total_individual_duration,
+            "coordinated_block_duration_min": combined_duration,
+            "track_minutes_saved": minutes_saved,
+            "target_block_id": best_block.get("block_id") if best_block else None,
+            "target_block_date": best_block.get("date") if best_block else None,
+            "target_block_window": f"{best_block.get('start_time', '01:30')} - {best_block.get('end_time', '04:30')}" if best_block else "Night Window",
+            "safety_isolation_protocols": isolation_notes or ["Standard SWR corridor possession safety buffer"],
+            "contributors": opp_eval["contributors"]
+        })
+        
+    # Sort opportunities by score descending
+    opportunities.sort(key=lambda x: -x["opportunity_score"])
+    return opportunities
+
+
+# Backward-compatible alias
+find_coordinated_possession_windows = mine_maintenance_opportunities
+

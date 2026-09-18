@@ -118,9 +118,12 @@ def run_monte_carlo_simulation(
         "delay_statistics_minutes": {
             "expected_mean_delay": round(mean_delay, 1),
             "median_p50_delay": round(p50_delay, 1),
+            "p50_median_min": round(p50_delay, 1),
             "p75_delay": round(p75_delay, 1),
             "p90_delay": round(p90_delay, 1),
+            "p90_worst_case_min": round(p90_delay, 1),
             "worst_case_p95_delay": round(p95_delay, 1),
+            "p95_critical_min": round(p95_delay, 1),
             "extreme_p99_delay": round(p99_delay, 1),
             "standard_deviation": round(std_delay, 1)
         },
@@ -131,6 +134,7 @@ def run_monte_carlo_simulation(
                                        round(mean_delay + 1.96 * std_delay / math.sqrt(iterations), 1)]
         },
         "delay_distribution": histogram_data,
+        "provenance": "Monte Carlo Perturbation (Synthetic Prototype Scenario)",
         "executive_summary": (
             f"Over {iterations} Monte Carlo runs, the expected delay is {round(mean_delay, 1)} min "
             f"(P95 worst-case {round(p95_delay, 1)} min) with {round(schedule_feasibility_pct, 1)}% feasibility rate."
