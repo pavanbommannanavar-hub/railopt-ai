@@ -53,6 +53,8 @@ def compute_train_impact_score(block: Dict[str, Any], trains: List[Dict[str, Any
     window in this zone (or the Platform Zone, which all approaches feed
     into) and the block must not be used at all."""
     b_zone = block.get("zone", "Platform Zone")
+    b_start = _parse(block.get("start_time") or block.get("scheduled_start"))
+    b_end = _parse(block.get("end_time") or block.get("scheduled_end"))
     zone_trains = [t for t in trains if t.get("zone", "Platform Zone") == b_zone or t.get("zone") == "Platform Zone" or b_zone == "Platform Zone"]
 
     score = 0

@@ -952,6 +952,10 @@ def insert_block_approval(appr: Dict[str, Any]):
         )
 
 
+def fetch_block_approvals() -> List[Dict[str, Any]]:
+    return fetch_all("block_approvals", "ORDER BY timestamp DESC")
+
+
 # ==========================================
 # RailOpt Mobile Devices & Notifications Layer
 # ==========================================
