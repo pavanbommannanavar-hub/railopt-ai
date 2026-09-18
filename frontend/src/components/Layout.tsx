@@ -9,6 +9,7 @@ import {
 import { api, GhatRiskResponse, EmergencyStatusResponse } from '../lib/api'
 import StationMasterLoginModal from './StationMasterLoginModal'
 import RailwayCopilotModal from './RailwayCopilotModal'
+import SihDemoStoryModal from './SihDemoStoryModal'
 
 interface NavItem {
   to: string
@@ -53,6 +54,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [emergencyData, setEmergencyData] = useState<EmergencyStatusResponse | null>(null)
   const [loginModalOpen, setLoginModalOpen] = useState(false)
   const [copilotModalOpen, setCopilotModalOpen] = useState(false)
+  const [sihDemoModalOpen, setSihDemoModalOpen] = useState(false)
   const location = useLocation()
 
   useEffect(() => {
@@ -97,9 +99,14 @@ export default function Layout({ children }: { children: ReactNode }) {
               SWR MYSURU · BENGALURU
             </p>
           </div>
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700">
-            v2.4
-          </span>
+          <div className="text-right">
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700 block">
+              SIH26027
+            </span>
+            <span className="text-[8px] font-mono text-slate-500 uppercase tracking-wider block mt-0.5">
+              MoR AI
+            </span>
+          </div>
         </div>
 
         {/* Navigation Sections */}
@@ -228,19 +235,33 @@ export default function Layout({ children }: { children: ReactNode }) {
         <header className="h-16 shrink-0 border-b border-rail-line bg-[#0a100d]/90 backdrop-blur flex items-center justify-between px-6 sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <h1 className="font-display font-700 text-base md:text-lg text-white leading-tight">
                   KSR Bengaluru City Junction (SBC)
                 </h1>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-400 border border-emerald-500/40 hidden md:inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  SIH26027 · Ministry of Railways
+                </span>
               </div>
               <p className="text-[11px] text-rail-muted font-mono hidden sm:block">
-                South Western Railway • Bengaluru Division
+                Automatic Block Planning to Maximize Asset Availability · SWR Bengaluru Division
               </p>
             </div>
           </div>
 
           {/* Right Header Status Telemetry */}
           <div className="flex items-center gap-3">
+            {/* SIH26027 16-Step Demo Story Button */}
+            <button
+              onClick={() => setSihDemoModalOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1 rounded bg-amber-950/70 border border-amber-500/60 hover:bg-amber-900/70 text-amber-300 text-xs transition font-mono shadow-sm"
+              title="Run SIH26027 16-Step End-to-End Problem Demonstration Story"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+              <span className="font-bold">SIH Demo Story</span>
+            </button>
+
             {/* Railway AI Copilot Button */}
             <button
               onClick={() => setCopilotModalOpen(true)}
@@ -313,6 +334,12 @@ export default function Layout({ children }: { children: ReactNode }) {
       <RailwayCopilotModal
         isOpen={copilotModalOpen}
         onClose={() => setCopilotModalOpen(false)}
+      />
+
+      {/* SIH26027 16-Step Problem Demonstration Story Modal */}
+      <SihDemoStoryModal
+        isOpen={sihDemoModalOpen}
+        onClose={() => setSihDemoModalOpen(false)}
       />
     </div>
   )

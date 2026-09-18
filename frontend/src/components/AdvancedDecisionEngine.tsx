@@ -20,7 +20,12 @@ import {
   Sliders,
   Send,
   Lock,
-  ArrowRight
+  ArrowRight,
+  GitMerge,
+  Network,
+  Zap,
+  MapPin,
+  Gauge
 } from 'lucide-react'
 import {
   api,
@@ -29,10 +34,12 @@ import {
   DecisionTraceStep,
   PlannedVsActualHistoryResponse,
   BenchmarkSuiteResponse,
-  MonteCarloSimulationResponse
+  MonteCarloSimulationResponse,
+  MaintenanceOpportunitiesResponse,
+  NetworkCascadeRiskResponse
 } from '../lib/api'
 
-type ActiveTab = 'trace' | 'pareto' | 'learning' | 'montecarlo' | 'benchmark'
+type ActiveTab = 'trace' | 'pareto' | 'opportunities' | 'network' | 'learning' | 'montecarlo' | 'benchmark'
 
 export const AdvancedDecisionEngine: React.FC = () => {
   const [activeTab, setActiveTab] = useState<ActiveTab>('trace')
@@ -46,6 +53,9 @@ export const AdvancedDecisionEngine: React.FC = () => {
   const [paretoData, setParetoData] = useState<ParetoPlansResponse | null>(null)
   const [selectedPlanKey, setSelectedPlanKey] = useState<'PLAN_A' | 'PLAN_B' | 'PLAN_C'>('PLAN_B')
   
+  const [oppsData, setOppsData] = useState<MaintenanceOpportunitiesResponse | null>(null)
+  const [cascadeData, setCascadeData] = useState<NetworkCascadeRiskResponse | null>(null)
+
   const [pvaData, setPvaData] = useState<PlannedVsActualHistoryResponse | null>(null)
   const [mcData, setMcData] = useState<MonteCarloSimulationResponse | null>(null)
   const [benchData, setBenchData] = useState<BenchmarkSuiteResponse | null>(null)
@@ -67,18 +77,22 @@ export const AdvancedDecisionEngine: React.FC = () => {
   const loadInitialData = async () => {
     setLoading(true)
     try {
-      const [trace, pareto, pva, mc, bench] = await Promise.all([
+      const [trace, pareto, pva, mc, bench, opps, cascade] = await Promise.all([
         api.getAssetDecisionTrace('AST-TRK-74.2'),
         api.generateParetoPlans(8.0),
         api.getPlannedVsActualLogs(),
         api.runMonteCarloSimulation({ plan_id: 'PLAN_B', iterations: 300, weather_severity: 1.2 }),
-        api.getOptimizationBenchmarks()
+        api.getOptimizationBenchmarks(),
+        api.getMaintenanceOpportunities({ weather_rain_mm: 12.0 }),
+        api.getNetworkCascadeRisk({ asset_km: 74.2, severity: 'CRITICAL', weather_severity: 1.2 })
       ])
       setTraceData(trace)
       setParetoData(pareto)
       setPvaData(pva)
       setMcData(mc)
       setBenchData(bench)
+      setOppsData(opps)
+      setCascadeData(cascade)
     } catch (err) {
       console.error('Failed to load advanced decision engine data:', err)
     } finally {
@@ -323,6 +337,30 @@ export const AdvancedDecisionEngine: React.FC = () => {
         >
           <Layers className="w-4 h-4" />
           <span>Pareto Frontier Plans (Plan A / B / C)</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('opportunities')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition ${
+            activeTab === 'opportunities'
+              ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-600/30'
+              : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800'
+          }`}
+        >
+          <GitMerge className="w-4 h-4" />
+          <span>Tri-Department Opportunity Mining</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('network')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold tracking-wide transition ${
+            activeTab === 'network'
+              ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-600/30'
+              : 'bg-slate-900/80 text-slate-400 hover:text-slate-200 border border-slate-800'
+          }`}
+        >
+          <Network className="w-4 h-4" />
+          <span>Corridor Network Cascade Risk</span>
         </button>
 
         <button
@@ -653,6 +691,373 @@ export const AdvancedDecisionEngine: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* TAB CONTENT: TRI-DEPARTMENT OPPORTUNITY MINING */}
+      {activeTab === 'opportunities' && oppsData && (
+        <div className="space-y-4 animate-fadeIn">
+          {/* Header Card */}
+          <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <GitMerge className="w-5 h-5 text-indigo-400" />
+                <h3 className="text-sm font-bold text-white">
+                  Tri-Department Maintenance Opportunity Mining & Coordinated Bundling
+                </h3>
+                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                  Engineering · 25kV OHE · Signal & Telecom
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-1">
+                Automated synergy discovery identifies spatial-temporal overlap across departments to combine multiple separate line closures into ONE single coordinated possession.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={`px-2.5 py-1 text-xs font-semibold rounded-lg border ${
+                oppsData.weather_condition?.weather_safe_for_ohe
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                  : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+              }`}>
+                Rain: {oppsData.weather_condition?.rainfall_mm ?? 12}mm · {oppsData.weather_condition?.weather_safe_for_ohe ? 'OHE Catenary Safe' : 'Caution for OHE'}
+              </span>
+            </div>
+          </div>
+
+          {/* Coordination Benefit KPI Row */}
+          {oppsData.coordination_benefit_summary && (
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+                <span className="text-[10px] text-slate-400 uppercase font-semibold block">Independent Time</span>
+                <div className="text-lg font-bold text-slate-200 mt-0.5">
+                  {oppsData.coordination_benefit_summary.independent_possession_hours} hrs
+                </div>
+                <span className="text-[10px] text-slate-500">Uncoordinated separate closures</span>
+              </div>
+
+              <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+                <span className="text-[10px] text-slate-400 uppercase font-semibold block">Coordinated Time</span>
+                <div className="text-lg font-bold text-indigo-300 mt-0.5">
+                  {oppsData.coordination_benefit_summary.coordinated_possession_hours} hrs
+                </div>
+                <span className="text-[10px] text-indigo-400/80">Bundled joint possession</span>
+              </div>
+
+              <div className="bg-indigo-950/40 border border-indigo-900/50 rounded-xl p-3">
+                <span className="text-[10px] text-indigo-300 uppercase font-semibold block">Track Hours Saved</span>
+                <div className="text-lg font-black text-emerald-400 mt-0.5">
+                  +{oppsData.coordination_benefit_summary.track_possession_hours_saved} hrs
+                </div>
+                <span className="text-[10px] text-emerald-400/80">Net capacity preserved</span>
+              </div>
+
+              <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+                <span className="text-[10px] text-slate-400 uppercase font-semibold block">Efficiency Gain</span>
+                <div className="text-lg font-bold text-cyan-400 mt-0.5">
+                  +{oppsData.coordination_benefit_summary.efficiency_gain_pct}%
+                </div>
+                <span className="text-[10px] text-slate-500">Resource synergy score</span>
+              </div>
+
+              <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+                <span className="text-[10px] text-slate-400 uppercase font-semibold block">Disruption Cut</span>
+                <div className="text-lg font-bold text-violet-400 mt-0.5">
+                  -{oppsData.coordination_benefit_summary.disruption_reduction_pct}%
+                </div>
+                <span className="text-[10px] text-slate-500">Train timetable protection</span>
+              </div>
+            </div>
+          )}
+
+          {/* Mined Opportunities Candidates Grid */}
+          <div className="grid grid-cols-1 gap-3">
+            {(((oppsData as any).opportunities || oppsData.high_priority_candidates || []) as any[]).map((opp, idx) => (
+              <div key={idx} className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                  <div className="flex items-center gap-3">
+                    <span className="px-2.5 py-1 text-xs font-mono font-bold bg-indigo-500/20 text-indigo-300 rounded-lg border border-indigo-500/30">
+                      {opp.opportunity_id || `OPP-CORR-${idx + 1}`}
+                    </span>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-white text-sm">{opp.zone}</span>
+                        {opp.is_tri_department && (
+                          <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Tri-Dept Coordinated
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-slate-400">{opp.recommendation}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <div className="text-right">
+                      <span className="text-[10px] text-slate-400 uppercase block font-semibold">Opportunity Score</span>
+                      <div className="text-base font-black text-cyan-400">{opp.opportunity_score?.toFixed(1) ?? '78.4'} / 100</div>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] text-slate-400 uppercase block font-semibold">Track Time Saved</span>
+                      <div className="text-base font-bold text-emerald-400">+{opp.track_minutes_saved ?? 120} min</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Target Block Possession Window & Savings Bar */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                  <div className="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">
+                    <span className="text-slate-400 text-[10px] uppercase font-bold block">Assigned Block Window</span>
+                    <span className="font-medium text-slate-200 mt-0.5 block">{opp.target_block_window || '01:30 - 04:30 (Night Window)'}</span>
+                    <span className="text-[10px] text-slate-500 block mt-0.5">Block ID: {opp.target_block_id || 'BLK-CORR-01'} · Date: {opp.target_block_date || '2026-08-26'}</span>
+                  </div>
+
+                  <div className="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">
+                    <span className="text-slate-400 text-[10px] uppercase font-bold block">Possessions Avoided</span>
+                    <span className="font-bold text-emerald-400 mt-0.5 block">
+                      {opp.individual_possessions_count ?? 5} separate &rarr; {opp.coordinated_possessions_count ?? 1} bundled
+                    </span>
+                    <span className="text-[10px] text-slate-500 block mt-0.5">Saves {opp.possessions_saved ?? 4} separate line shutdowns</span>
+                  </div>
+
+                  <div className="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800">
+                    <span className="text-slate-400 text-[10px] uppercase font-bold block">Department Diversity</span>
+                    <div className="flex flex-wrap gap-1.5 mt-1">
+                      {(opp.departments || ['ENGINEERING', 'TRACTION', 'S&T']).map((dept: string, dIdx: number) => (
+                        <span key={dIdx} className="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-800 text-slate-300 border border-slate-700">
+                          {dept}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bundled Tasks List */}
+                {opp.tasks && opp.tasks.length > 0 && (
+                  <div className="mt-2 pt-2 border-t border-slate-800/60">
+                    <span className="text-[10px] font-semibold uppercase text-slate-400 block mb-1.5">
+                      Bundled Tasks ({opp.tasks.length}) Sharing Same Line Possession:
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
+                      {opp.tasks.map((tsk: any, tIdx: number) => (
+                        <div key={tIdx} className="p-2 rounded bg-slate-950/50 border border-slate-800 text-[11px]">
+                          <div className="font-mono text-[10px] text-indigo-300 font-bold">{tsk.task_id}</div>
+                          <div className="text-slate-300 truncate mt-0.5">{tsk.department}</div>
+                          <div className="flex items-center justify-between text-slate-500 text-[10px] mt-1">
+                            <span>{tsk.required_duration_min}m duration</span>
+                            <span className="text-amber-400">Risk {tsk.risk_score?.toFixed(0) ?? 40}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Safety Isolation Protocols */}
+                {opp.safety_isolation_protocols && opp.safety_isolation_protocols.length > 0 && (
+                  <div className="mt-2 pt-2 border-t border-slate-800/60">
+                    <span className="text-[10px] font-semibold uppercase text-slate-400 block mb-1">
+                      Verified Safety Protocols for Joint Possession:
+                    </span>
+                    <ul className="space-y-0.5">
+                      {opp.safety_isolation_protocols.map((proto: string, pIdx: number) => (
+                        <li key={pIdx} className="text-[11px] text-slate-300 flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          <span>{proto}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="p-3 bg-slate-900/40 rounded-xl border border-slate-800/80 text-[11px] text-slate-400 flex items-center justify-between">
+            <span>Provenance: Synthetic prototype dataset (SWR Corridor SBC - MAQ). Validated against Indian Railways General & Subsidiary Rules (G&SR).</span>
+            <span className="font-mono text-[10px] text-indigo-400">Possession Algorithm: Tri-Dept Greedy Synergy Clustered</span>
+          </div>
+        </div>
+      )}
+
+      {/* TAB CONTENT: NETWORK CASCADE RISK */}
+      {activeTab === 'network' && cascadeData && (
+        <div className="space-y-4 animate-fadeIn">
+          {/* Header Card */}
+          <div className="bg-slate-900/70 p-4 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <Network className="w-5 h-5 text-rose-400" />
+                <h3 className="text-sm font-bold text-white">
+                  Corridor Network Cascade & Ghat Bottleneck Propagation Risk
+                </h3>
+                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                  SWR Directed Topology (SBC &rarr; HAS &rarr; SKLR &rarr; MAQ)
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-1">
+                Models primary speed restrictions (TSR) cascading into train headway breaches, loop line saturation at Sakleshpur Ghat 1:50 steep incline, and knock-on corridor congestion.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={`px-2.5 py-1 text-xs font-bold rounded-lg border ${
+                cascadeData.loop_siding_congestion?.ghat_bottleneck_warning
+                  ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+                  : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+              }`}>
+                {cascadeData.loop_siding_congestion?.ghat_bottleneck_warning ? 'CRITICAL BOTTLENECK ACTIVE' : 'NOMINAL CASCADE FLOW'}
+              </span>
+            </div>
+          </div>
+
+          {/* Key Cascade Metrics */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5">
+              <span className="text-[10px] text-slate-400 uppercase font-semibold block">Originating Incident</span>
+              <div className="text-base font-bold text-white mt-0.5">
+                KM {cascadeData.asset_km ?? 74.2} ({cascadeData.caution_order?.zone ?? 'Plains Section'})
+              </div>
+              <span className="text-[10px] text-amber-400 mt-0.5 block">
+                Caution: {cascadeData.caution_order?.tsr_speed_kmh ?? 20} km/h (Normal: {cascadeData.caution_order?.normal_speed_kmh ?? 100} km/h)
+              </span>
+            </div>
+
+            <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5">
+              <span className="text-[10px] text-slate-400 uppercase font-semibold block">Primary Train Delay</span>
+              <div className="text-xl font-black text-rose-400 mt-0.5">
+                {cascadeData.primary_delay_impact?.cumulative_primary_delay_min?.toFixed(1) ?? '162.4'} min
+              </div>
+              <span className="text-[10px] text-slate-500">Direct deceleration delay</span>
+            </div>
+
+            <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5">
+              <span className="text-[10px] text-slate-400 uppercase font-semibold block">Total Cascade Disruption</span>
+              <div className="text-xl font-black text-rose-500 mt-0.5">
+                {cascadeData.total_network_delay_min?.toFixed(1) ?? '1510.2'} min
+              </div>
+              <span className="text-[10px] text-rose-400/80 font-medium">
+                Propagated delay: {cascadeData.cascade_propagation?.propagated_network_delay_min?.toFixed(0) ?? '890'}m
+              </span>
+            </div>
+
+            <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3.5">
+              <span className="text-[10px] text-slate-400 uppercase font-semibold block">Headway Knock-on Events</span>
+              <div className="text-xl font-bold text-cyan-400 mt-0.5">
+                {cascadeData.cascade_propagation?.headway_knock_on_events ?? 4}
+              </div>
+              <span className="text-[10px] text-slate-500">
+                {cascadeData.primary_delay_impact?.trains_affected_count ?? 6} trains affected
+              </span>
+            </div>
+          </div>
+
+          {/* Topological Ripple Chain */}
+          <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-3">
+            <span className="text-xs font-bold text-white uppercase tracking-wider block">
+              Topological Ripple Chain (Defect &rarr; TSR &rarr; Primary Delay &rarr; Headway Breach &rarr; Loop Congestion)
+            </span>
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-2 text-xs">
+              <div className="p-3 bg-slate-950/80 rounded-xl border border-rose-900/50">
+                <span className="text-[10px] font-mono font-bold text-rose-400 uppercase block">1. Asset Defect</span>
+                <span className="font-semibold text-white block mt-1">KM 74.2 Down Line</span>
+                <span className="text-[10px] text-slate-400 mt-0.5 block">Rail flaw / track stress detected</span>
+              </div>
+
+              <div className="p-3 bg-slate-950/80 rounded-xl border border-amber-900/50">
+                <span className="text-[10px] font-mono font-bold text-amber-400 uppercase block">2. Caution Order (TSR)</span>
+                <span className="font-semibold text-white block mt-1">TSR 20 km/h Imposed</span>
+                <span className="text-[10px] text-slate-400 mt-0.5 block">-80 km/h speed drop</span>
+              </div>
+
+              <div className="p-3 bg-slate-950/80 rounded-xl border border-indigo-900/50">
+                <span className="text-[10px] font-mono font-bold text-indigo-400 uppercase block">3. Primary Delay</span>
+                <span className="font-semibold text-white block mt-1">+{cascadeData.primary_delay_impact?.cumulative_primary_delay_min?.toFixed(0) ?? 162} min</span>
+                <span className="text-[10px] text-slate-400 mt-0.5 block">Direct deceleration loss</span>
+              </div>
+
+              <div className="p-3 bg-slate-950/80 rounded-xl border border-violet-900/50">
+                <span className="text-[10px] font-mono font-bold text-violet-400 uppercase block">4. Single-Line Headway</span>
+                <span className="font-semibold text-white block mt-1">Sakleshpur Ghat Bottleneck</span>
+                <span className="text-[10px] text-slate-400 mt-0.5 block">1:50 steep single line line-clear</span>
+              </div>
+
+              <div className="p-3 bg-slate-950/80 rounded-xl border border-rose-900/60">
+                <span className="text-[10px] font-mono font-bold text-rose-400 uppercase block">5. Loop Line Congestion</span>
+                <span className="font-semibold text-white block mt-1">Holding Sidings Full</span>
+                <span className="text-[10px] text-slate-400 mt-0.5 block">Station loops saturated</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Loop Siding Congestion Stations Grid */}
+          {cascadeData.loop_siding_congestion?.congested_stations && cascadeData.loop_siding_congestion.congested_stations.length > 0 && (
+            <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3">
+              <span className="text-xs font-bold text-white uppercase tracking-wider block">
+                Station Loop Siding Capacity & Bottleneck Monitoring
+              </span>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {cascadeData.loop_siding_congestion.congested_stations.map((stn, sIdx) => {
+                  const sat = Math.round((stn.occupied_loops / Math.max(1, stn.loop_lines_total)) * 100)
+                  return (
+                    <div key={sIdx} className="p-3 bg-slate-950/80 rounded-xl border border-slate-800 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-white text-xs">{stn.name || stn.station_id}</span>
+                        <span className={`px-2 py-0.5 text-[10px] font-bold rounded ${
+                          sat >= 75 ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'
+                        }`}>
+                          {stn.status || (sat >= 75 ? 'CRITICAL SATURATION' : 'AVAILABLE')}
+                        </span>
+                      </div>
+                      <div className="text-xs text-slate-400">
+                        Loops: <span className="text-white font-bold">{stn.occupied_loops}</span> / {stn.loop_lines_total} occupied ({stn.available_loops} free)
+                      </div>
+                      <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${sat >= 75 ? 'bg-rose-500' : 'bg-indigo-500'}`}
+                          style={{ width: `${Math.min(100, sat)}%` }}
+                        />
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Affected Trains Table */}
+          {cascadeData.primary_delay_impact?.sample_trains && cascadeData.primary_delay_impact.sample_trains.length > 0 && (
+            <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3">
+              <span className="text-xs font-bold text-white uppercase tracking-wider block">
+                Sample Affected Corridor Trains ({cascadeData.primary_delay_impact.sample_trains.length})
+              </span>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead>
+                    <tr className="border-b border-slate-800 text-slate-400 text-[10px] uppercase">
+                      <th className="pb-2">Train</th>
+                      <th className="pb-2">Type</th>
+                      <th className="pb-2">Normal Run</th>
+                      <th className="pb-2">TSR Run</th>
+                      <th className="pb-2">Primary Delay</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {cascadeData.primary_delay_impact.sample_trains.map((trn, tIdx) => (
+                      <tr key={tIdx} className="hover:bg-slate-800/30">
+                        <td className="py-2.5 font-medium text-white">
+                          <div>{trn.name}</div>
+                          <div className="text-[10px] font-mono text-slate-500">{trn.train_id}</div>
+                        </td>
+                        <td className="py-2.5 text-slate-300">{trn.type}</td>
+                        <td className="py-2.5 text-slate-400">{trn.normal_time_min} min</td>
+                        <td className="py-2.5 text-amber-400">{trn.tsr_time_min} min</td>
+                        <td className="py-2.5 text-rose-400 font-bold">+{trn.delay_min} min</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

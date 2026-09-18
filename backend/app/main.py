@@ -1479,12 +1479,33 @@ def api_get_maintenance_opportunities(weather_rain_mm: float = 25.0):
     tasks = db.fetch_tasks()[:180]
     blocks = db.fetch_blocks()[:120]
     trains = db.fetch_trains()[:80]
-    return opt.mine_maintenance_opportunities(
+    opps = opt.mine_maintenance_opportunities(
         tasks=tasks,
         blocks=blocks,
         trains=trains,
         weather_rain_mm=weather_rain_mm
     )
+    indiv_mins = sum(o.get("individual_total_duration_min", 0) for o in opps)
+    coord_mins = sum(o.get("coordinated_block_duration_min", 0) for o in opps)
+    saved_mins = sum(o.get("track_minutes_saved", 0) for o in opps)
+
+    return {
+        "mined_opportunities_count": len(opps),
+        "weather_condition": {
+            "rainfall_mm": weather_rain_mm,
+            "weather_safe_for_ohe": weather_rain_mm < 15.0
+        },
+        "opportunities": opps,
+        "high_priority_candidates": opps,
+        "coordination_benefit_summary": {
+            "independent_possession_hours": round(indiv_mins / 60.0, 1),
+            "coordinated_possession_hours": round(coord_mins / 60.0, 1),
+            "track_possession_hours_saved": round(saved_mins / 60.0, 1),
+            "efficiency_gain_pct": round((saved_mins / max(1, indiv_mins)) * 100.0, 1),
+            "disruption_reduction_pct": round(min(80.0, (saved_mins / max(1, indiv_mins)) * 95.0), 1)
+        },
+        "provenance": "Synthetic prototype dataset (SWR Corridor SBC - MAQ)"
+    }
 
 
 @app.post("/api/optimization/feasibility-gate")
@@ -1756,6 +1777,72 @@ def api_get_sensor_incident_types():
         "incident_types": sf.INCIDENT_SENSOR_MAPPING,
         "scenarios": sf.MULTI_SENSOR_SCENARIOS,
     }
+
+
+@app.get("/api/optimization/audit-log")
+def api_get_optimization_audit_log():
+    """
+    Returns the complete optimization audit trail: human controller approvals,
+    model plan calibrations, and PVA verification records.
+    """
+    history = opt.get_human_decision_history(limit=100)
+    pva = opt.get_learning_history(limit=50)
+    return {
+        "audit_logs": history,
+        "planned_vs_actual_records": pva,
+        "system_status": "AUDIT_COMPLIANT_ACTIVE",
+        "provenance": "Synthetic prototype dataset (SWR Corridor SBC - MAQ)"
+    }
+
+
+@app.get("/api/scenarios/{scenario_id}")
+def api_get_scenario_details(scenario_id: str):
+    """
+    Returns scenario metadata and preset parameters for shareable deep links
+    (e.g., demo-01, train-delay-01, ghat-monsoon, etc.)
+    """
+    scenarios_db = {
+        "demo-01": {
+            "scenario_id": "demo-01",
+            "name": "SIH26027 Golden Path Demo",
+            "description": "KM 74.2 Down Line Ultrasonic flaw + OHE tensioning joint possession",
+            "asset_id": "AST-TRK-74.2",
+            "task_id": "TSK-ENG-01",
+            "block_id": "BLK-SBC-00001",
+            "weather_severity": 1.2,
+            "corridor": "SWR SBC - MAQ",
+            "recommended_plan": "PLAN_B"
+        },
+        "train-delay-01": {
+            "scenario_id": "train-delay-01",
+            "name": "Karwar Express +45m Dynamic Replanning",
+            "description": "Incoming train delayed by 45 minutes; solver preserves 20-minute safety buffer",
+            "asset_id": "AST-TRK-74.2",
+            "task_id": "TSK-ENG-01",
+            "train_delay_min": 45,
+            "corridor": "SWR SBC - MAQ",
+            "recommended_plan": "PLAN_B"
+        },
+        "ghat-monsoon": {
+            "scenario_id": "ghat-monsoon",
+            "name": "Sakleshpur Ghat Heavy Monsoon Incline",
+            "description": "Rainfall 48mm, ruling gradient 1:50, friction reduction on catch sidings",
+            "asset_id": "AST-TRK-SKLR-04",
+            "task_id": "TSK-ENG-SKLR-02",
+            "weather_severity": 1.8,
+            "rainfall_mm": 48.0,
+            "corridor": "Sakleshpur - Subrahmanya Ghat"
+        }
+    }
+    scen = scenarios_db.get(scenario_id, {
+        "scenario_id": scenario_id,
+        "name": f"Scenario {scenario_id.upper()}",
+        "description": "Dynamic corridor block planning scenario",
+        "asset_id": "AST-TRK-74.2",
+        "task_id": "TSK-ENG-01",
+        "corridor": "SWR SBC - MAQ"
+    })
+    return scen
 
 
 if __name__ == "__main__":

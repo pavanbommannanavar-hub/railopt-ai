@@ -57,6 +57,22 @@ export default function App() {
         <Route path="/incident-history" element={<IncidentHistory />} />
         <Route path="/track-inspection" element={<TrackInspection />} />
         <Route path="/wildlife-safety" element={<WildlifeSafety />} />
+
+        {/* SIH26027 Clean User-Facing URLs & Deep Links */}
+        <Route path="/control-center" element={<Dashboard />} />
+        <Route path="/block-planner" element={<Blocks />} />
+        <Route path="/block-planner/scenario/:scenarioId" element={<Blocks />} />
+        <Route path="/asset-intelligence" element={<Assets />} />
+        <Route path="/asset-intelligence/:assetId" element={<Assets />} />
+        <Route path="/network-twin" element={<NetworkDigitalTwin />} />
+        <Route path="/what-if" element={<WhatIfSimulator />} />
+        <Route path="/what-if/scenario/:scenarioId" element={<WhatIfSimulator />} />
+        <Route path="/replanning" element={<Simulation />} />
+        <Route path="/replanning/event/:eventId" element={<Simulation />} />
+        <Route path="/incident-response" element={<IncidentCommandCenter />} />
+        <Route path="/audit-learning" element={<DataIntegration />} />
+        <Route path="/benchmarks" element={<Simulation />} />
+        <Route path="/about-railopt" element={<Presentation />} />
       </Routes>
     </Layout>
   )
