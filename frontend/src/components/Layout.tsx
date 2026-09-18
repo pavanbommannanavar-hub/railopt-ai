@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Wrench, Blocks as BlocksIcon, CalendarRange, CalendarDays,
   Sparkles, GitCompareArrows, Database, Map, Train, TowerControl, Presentation as PresentationIcon,
   Siren, Network, Zap, CloudRain, BellRing, HeartPulse, Sliders, FileText,
-  ShieldCheck, ShieldAlert, Mountain, UserCheck, Crosshair
+  ShieldCheck, ShieldAlert, Mountain, UserCheck, Crosshair, Menu, X
 } from 'lucide-react'
 import { api, GhatRiskResponse, EmergencyStatusResponse } from '../lib/api'
 import StationMasterLoginModal from './StationMasterLoginModal'
@@ -55,12 +55,17 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [loginModalOpen, setLoginModalOpen] = useState(false)
   const [copilotModalOpen, setCopilotModalOpen] = useState(false)
   const [sihDemoModalOpen, setSihDemoModalOpen] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const location = useLocation()
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(t)
   }, [])
+
+  useEffect(() => {
+    setMobileNavOpen(false)
+  }, [location.pathname])
 
   useEffect(() => {
     async function loadTelemetry() {
@@ -86,26 +91,49 @@ export default function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen flex text-rail-text font-body bg-[#080d0b]">
+      {/* Mobile Backdrop Overlay */}
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm lg:hidden transition-opacity"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+
       {/* Left Sidebar */}
-      <aside className="w-64 shrink-0 border-r border-rail-line bg-[#0a100d] flex flex-col h-screen sticky top-0">
-        {/* Brand Header */}
-        <div className="px-5 py-4 border-b border-rail-line flex items-center justify-between">
-          <div>
+      <aside
+        className={`w-64 shrink-0 border-r border-rail-line bg-[#0a100d] flex flex-col h-screen z-50 transition-transform duration-200 ease-in-out ${
+          mobileNavOpen
+            ? 'fixed inset-y-0 left-0 translate-x-0 shadow-2xl'
+            : '-translate-x-full lg:translate-x-0 fixed lg:sticky top-0'
+        }`}
+      >
+        {/* Brand Header — Standardized to h-16 (64px) for pixel-perfect alignment with toolbar */}
+        <div className="h-16 px-5 border-b border-rail-line flex items-center justify-between shrink-0">
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <TowerControl className="w-6 h-6 text-rail-green" strokeWidth={2} />
-              <span className="font-display font-700 text-lg tracking-tight text-white">RailOpt AI</span>
+              <TowerControl className="w-5 h-5 text-rail-green shrink-0" strokeWidth={2} />
+              <span className="font-display font-700 text-lg tracking-tight text-white truncate">RailOpt AI</span>
             </div>
-            <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-rail-muted font-mono">
+            <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-rail-muted font-mono truncate">
               SWR MYSURU · BENGALURU
             </p>
           </div>
-          <div className="text-right">
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700 block">
-              SIH26027
-            </span>
-            <span className="text-[8px] font-mono text-slate-500 uppercase tracking-wider block mt-0.5">
-              MoR AI
-            </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="text-right">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700 block">
+                SIH26027
+              </span>
+              <span className="text-[8px] font-mono text-slate-500 uppercase tracking-wider block mt-0.5">
+                MoR AI
+              </span>
+            </div>
+            <button
+              onClick={() => setMobileNavOpen(false)}
+              className="lg:hidden p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              aria-label="Close navigation drawer"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
         </div>
 
@@ -232,52 +260,62 @@ export default function Layout({ children }: { children: ReactNode }) {
             Shows ONLY: KSR Bengaluru City Junction (SBC)
             Optional Subtitle: South Western Railway • Bengaluru Division
             ============================================================ */}
-        <header className="h-16 shrink-0 border-b border-rail-line bg-[#0a100d]/90 backdrop-blur flex items-center justify-between px-6 sticky top-0 z-30">
-          <div className="flex items-center gap-4">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="font-display font-700 text-base md:text-lg text-white leading-tight">
+        <header className="h-16 shrink-0 border-b border-rail-line bg-[#0a100d]/95 backdrop-blur flex items-center justify-between px-3 sm:px-4 md:px-6 sticky top-0 z-30">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 mr-2">
+            {/* Hamburger Button on Mobile / Tablet (< lg) */}
+            <button
+              onClick={() => setMobileNavOpen(true)}
+              className="lg:hidden p-1.5 -ml-1 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-lg transition shrink-0"
+              aria-label="Open navigation drawer"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <h1 className="font-display font-700 text-sm sm:text-base md:text-lg text-white leading-tight truncate">
                   KSR Bengaluru City Junction (SBC)
                 </h1>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-400 border border-emerald-500/40 hidden md:inline-flex items-center gap-1">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-400 border border-emerald-500/40 hidden xl:inline-flex items-center gap-1 shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   SIH26027 · Ministry of Railways
                 </span>
               </div>
-              <p className="text-[11px] text-rail-muted font-mono hidden sm:block">
+              <p className="text-[11px] text-rail-muted font-mono hidden sm:block truncate">
                 Automatic Block Planning to Maximize Asset Availability · SWR Bengaluru Division
               </p>
             </div>
           </div>
 
           {/* Right Header Status Telemetry */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {/* SIH26027 16-Step Demo Story Button */}
             <button
               onClick={() => setSihDemoModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1 rounded bg-amber-950/70 border border-amber-500/60 hover:bg-amber-900/70 text-amber-300 text-xs transition font-mono shadow-sm"
+              className="h-8 shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 rounded bg-amber-950/70 border border-amber-500/60 hover:bg-amber-900/70 text-amber-300 text-xs transition font-mono shadow-sm"
               title="Run SIH26027 16-Step End-to-End Problem Demonstration Story"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-              <span className="font-bold">SIH Demo Story</span>
+              <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
+              <span className="font-bold hidden xs:inline sm:inline">SIH Demo</span>
+              <span className="font-bold hidden sm:inline">Story</span>
             </button>
 
             {/* Railway AI Copilot Button */}
             <button
               onClick={() => setCopilotModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1 rounded bg-emerald-950/60 border border-emerald-600/50 hover:bg-emerald-900/60 text-emerald-300 text-xs transition font-mono shadow-sm"
+              className="h-8 shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 rounded bg-emerald-950/60 border border-emerald-600/50 hover:bg-emerald-900/60 text-emerald-300 text-xs transition font-mono shadow-sm"
               title="Open RailOpt AI Copilot Assistant"
             >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400 animate-spin-slow" />
-              <span className="font-bold">AI Copilot</span>
+              <Sparkles className="w-3.5 h-3.5 text-emerald-400 animate-spin-slow shrink-0" />
+              <span className="font-bold hidden xs:inline sm:inline">AI Copilot</span>
             </button>
 
             {/* Station Master Role Badge */}
             <button
               onClick={() => setLoginModalOpen(true)}
-              className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded bg-slate-900 border border-slate-800 hover:border-emerald-500 text-xs transition font-mono"
+              className="hidden xl:flex h-8 shrink-0 items-center gap-2 px-2.5 rounded bg-slate-900 border border-slate-800 hover:border-emerald-500 text-xs transition font-mono"
             >
-              <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <UserCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               <span className="text-slate-400">Duty:</span>
               <span className="font-bold text-emerald-300">Station Master (SKLR)</span>
               <span className="text-[10px] text-slate-500">+91 ******573</span>
@@ -286,30 +324,30 @@ export default function Layout({ children }: { children: ReactNode }) {
             {/* Ghat Risk Badge */}
             <NavLink
               to="/ghat-safety"
-              className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-xs transition font-mono"
+              className="hidden lg:flex h-8 shrink-0 items-center gap-1.5 px-2.5 rounded bg-slate-900 border border-slate-800 hover:border-slate-700 text-xs transition font-mono"
             >
-              <Mountain className="w-3.5 h-3.5 text-sky-400" />
-              <span className="text-slate-400">Ghat Risk:</span>
+              <Mountain className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span className="text-slate-400">Ghat:</span>
               <span className={`font-bold ${
                 ghatLevel === 'CRITICAL' ? 'text-red-400' : ghatLevel === 'HIGH' ? 'text-orange-400' : 'text-emerald-400'
               }`}>
-                {ghatScore}/100 ({ghatLevel})
+                {ghatScore} ({ghatLevel})
               </span>
             </NavLink>
 
             {/* Mode Indicator */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-xs font-mono">
-              <span className={`w-2 h-2 rounded-full ${isEmergency ? 'bg-red-500 animate-ping' : 'bg-emerald-500'}`} />
-              <span className="text-slate-400">Mode:</span>
+            <div className="h-8 shrink-0 flex items-center gap-1.5 px-2.5 rounded bg-slate-900 border border-slate-800 text-xs font-mono">
+              <span className={`w-2 h-2 rounded-full shrink-0 ${isEmergency ? 'bg-red-500 animate-ping' : 'bg-emerald-500'}`} />
+              <span className="text-slate-400 hidden sm:inline">Mode:</span>
               <span className={`font-bold ${isEmergency ? 'text-red-400' : 'text-emerald-400'}`}>
                 {isEmergency ? 'EMERGENCY' : 'NORMAL'}
               </span>
             </div>
 
             {/* Live Clock */}
-            <div className="text-right font-mono text-xs text-rail-green pl-2 border-l border-slate-800">
-              <div className="font-bold">{now.toLocaleTimeString('en-IN', { hour12: false })}</div>
-              <div className="text-[9px] text-slate-500">
+            <div className="h-8 shrink-0 flex flex-col justify-center text-right font-mono text-xs text-rail-green pl-2.5 border-l border-slate-800">
+              <div className="font-bold leading-tight">{now.toLocaleTimeString('en-IN', { hour12: false })}</div>
+              <div className="text-[9px] text-slate-500 leading-tight">
                 {now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
               </div>
             </div>
@@ -317,8 +355,10 @@ export default function Layout({ children }: { children: ReactNode }) {
         </header>
 
         {/* Scrollable Page Body */}
-        <main className="flex-1 overflow-y-auto rail-grid-bg">
-          <div className="max-w-[1500px] mx-auto px-6 py-6">{children}</div>
+        <main className="flex-1 overflow-y-auto rail-grid-bg min-w-0">
+          <div className="w-full max-w-[1600px] mx-auto px-3.5 sm:px-5 md:px-6 py-4 sm:py-6 min-w-0">
+            {children}
+          </div>
         </main>
       </div>
 

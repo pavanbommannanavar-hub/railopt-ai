@@ -17,15 +17,15 @@ export default function KpiCard({
   }[tone]
 
   return (
-    <div className="rail-panel p-4 flex items-start justify-between">
-      <div>
-        <p className="text-[11px] uppercase tracking-wide text-rail-muted mb-1.5">{label}</p>
-        <p className="font-display text-2xl font-700 text-white">
+    <div className="rail-panel p-4 flex items-start justify-between min-h-[92px] min-w-0">
+      <div className="min-w-0 mr-2">
+        <p className="text-[11px] uppercase tracking-wide text-rail-muted mb-1.5 truncate" title={label}>{label}</p>
+        <p className="font-display text-2xl font-700 text-white truncate">
           {value}
-          <span className="text-sm text-rail-muted ml-0.5">{suffix}</span>
+          <span className="text-sm text-rail-muted ml-0.5 font-normal">{suffix}</span>
         </p>
       </div>
-      <div className={`w-9 h-9 rounded-lg border flex items-center justify-center ${toneClasses}`}>
+      <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${toneClasses}`}>
         <Icon className="w-4.5 h-4.5" strokeWidth={2} />
       </div>
     </div>

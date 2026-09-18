@@ -22,7 +22,7 @@ export default function Assets() {
             <span className="text-rail-amber">DEMO ML PREDICTION</span> — failure probability from a model trained live on the synthetic dataset.
           </p>
         </div>
-        <select value={dept} onChange={(e) => setDept(e.target.value)} className="bg-rail-panel border border-rail-line rounded-md text-sm px-2.5 py-1.5 text-rail-text">
+        <select value={dept} onChange={(e) => setDept(e.target.value)} className="h-8 bg-rail-panel border border-rail-line rounded-md text-xs px-2.5 text-rail-text">
           <option value="">All departments</option>
           <option value="ENGINEERING">Engineering</option>
           <option value="S&T">S&T</option>
@@ -31,7 +31,8 @@ export default function Assets() {
       </div>
 
       <div className="rail-panel overflow-hidden">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-rail-muted border-b border-rail-line">
               <th className="px-4 py-2.5">Asset</th>
@@ -61,6 +62,7 @@ export default function Assets() {
             ))}
           </tbody>
         </table>
+        </div>
         {loading && <p className="text-center text-xs text-rail-muted py-6">Loading assets…</p>}
       </div>
     </div>

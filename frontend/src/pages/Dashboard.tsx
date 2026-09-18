@@ -228,16 +228,16 @@ export default function Dashboard() {
         </div>
 
         {/* Primary Action Buttons */}
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
           <button
             onClick={() => {
               const el = document.getElementById('run-opt-section')
               if (el) el.scrollIntoView({ behavior: 'smooth' })
             }}
-            className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold font-mono tracking-wide transition shadow-lg shadow-emerald-950/60 flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold font-mono tracking-wide transition shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            [ RUN AI OPTIMIZATION ]
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>[ RUN AI OPTIMIZATION ]</span>
           </button>
 
           <button
@@ -245,42 +245,42 @@ export default function Dashboard() {
               const el = document.getElementById('advanced-decision-engine')
               if (el) el.scrollIntoView({ behavior: 'smooth' })
             }}
-            className="px-3.5 py-2 rounded-lg bg-gradient-to-r from-indigo-900/90 to-violet-900/90 hover:from-indigo-800 hover:to-violet-800 text-indigo-200 border border-indigo-500/60 text-xs font-bold font-mono tracking-wide transition shadow-lg flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded-lg bg-gradient-to-r from-indigo-900/90 to-violet-900/90 hover:from-indigo-800 hover:to-violet-800 text-indigo-200 border border-indigo-500/60 text-xs font-bold font-mono tracking-wide transition shadow-lg flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
           >
-            <Brain className="w-3.5 h-3.5 text-indigo-400" />
-            [ 🧠 ADVANCED DECISION ENGINE ]
+            <Brain className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+            <span>[ 🧠 ADVANCED DECISION ENGINE ]</span>
           </button>
 
           <Link
             to="/command-center"
-            className="px-3.5 py-2 rounded-lg bg-rail-red hover:bg-red-600 text-white text-xs font-bold font-mono tracking-wide transition shadow-lg shadow-red-950/60 flex items-center gap-1.5 animate-pulse"
+            className="h-9 px-3.5 rounded-lg bg-rail-red hover:bg-red-600 text-white text-xs font-bold font-mono tracking-wide transition shadow-lg shadow-red-950/60 flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap animate-pulse"
           >
-            <Siren className="w-3.5 h-3.5" />
-            [ 🚨 COMMAND CENTER ]
+            <Siren className="w-3.5 h-3.5 shrink-0" />
+            <span>[ 🚨 COMMAND CENTER ]</span>
           </Link>
 
           <button
             onClick={() => setTrackInspectionModalOpen(true)}
-            className="px-3.5 py-2 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 border border-emerald-500/60 text-xs font-bold font-mono tracking-wide transition shadow-lg flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 border border-emerald-500/60 text-xs font-bold font-mono tracking-wide transition shadow-lg flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
           >
-            <Scan className="w-3.5 h-3.5 text-emerald-400" />
-            [ AI TRACK INSPECTION ]
+            <Scan className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>[ AI TRACK INSPECTION ]</span>
           </button>
 
           <button
             onClick={() => setWildlifeSafetyModalOpen(true)}
-            className="px-3.5 py-2 rounded-lg bg-amber-900/70 hover:bg-amber-800 text-amber-200 border border-amber-500/60 text-xs font-bold font-mono tracking-wide transition shadow-lg flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded-lg bg-amber-900/70 hover:bg-amber-800 text-amber-200 border border-amber-500/60 text-xs font-bold font-mono tracking-wide transition shadow-lg flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
           >
-            <span>🐘</span>
+            <span className="shrink-0">🐘</span>
             <span>[ AI WILDLIFE SAFETY ]</span>
           </button>
 
           <button
             onClick={() => setSimulatorModalOpen(true)}
-            className="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold font-mono tracking-wide transition shadow-lg shadow-sky-950/60 flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold font-mono tracking-wide transition shadow-lg shadow-sky-950/60 flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
           >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            [ 🚨 EMERGENCY SIMULATOR ]
+            <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+            <span>[ 🚨 EMERGENCY SIMULATOR ]</span>
           </button>
 
           <button
@@ -288,10 +288,10 @@ export default function Dashboard() {
               const el = document.getElementById('mobile-notification-panel')
               if (el) el.scrollIntoView({ behavior: 'smooth' })
             }}
-            className="px-3.5 py-2 rounded-lg bg-emerald-950/90 hover:bg-emerald-900/90 text-emerald-300 border border-emerald-500/40 text-xs font-bold font-mono tracking-wide transition shadow-lg flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded-lg bg-emerald-950/90 hover:bg-emerald-900/90 text-emerald-300 border border-emerald-500/40 text-xs font-bold font-mono tracking-wide transition shadow-lg flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap"
           >
-            <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
-            [ 📱 MOBILE FCM PANEL ]
+            <Smartphone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>[ 📱 MOBILE FCM PANEL ]</span>
           </button>
         </div>
       </div>

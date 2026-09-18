@@ -33,8 +33,8 @@ export default function Monthly() {
       {loading ? (
         <p className="text-sm text-rail-muted">Loading monthly plan…</p>
       ) : (
-        <div className="rail-panel p-4">
-          <div className="grid grid-cols-7 gap-2">
+        <div className="rail-panel p-4 overflow-x-auto">
+          <div className="min-w-[560px] md:min-w-0 grid grid-cols-7 gap-2">
             {days.map((d) => {
               const dt = new Date(d.date)
               const intensity = Math.min(1, d.available_blocks / 12)

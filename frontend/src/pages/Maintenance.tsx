@@ -40,18 +40,18 @@ export default function Maintenance() {
         <div className="flex gap-2 items-center flex-wrap">
           <button
             onClick={() => setInspectionModalOpen(true)}
-            className="px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700 hover:border-emerald-500 transition text-xs font-mono font-bold flex items-center gap-1.5"
+            className="h-8 px-3 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700 hover:border-emerald-500 transition text-xs font-mono font-bold flex items-center gap-1.5 shrink-0"
           >
-            <Scan className="w-3.5 h-3.5 text-emerald-400" />
+            <Scan className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span>AI Track Inspection</span>
           </button>
-          <select value={dept} onChange={(e) => setDept(e.target.value)} className="bg-rail-panel border border-rail-line rounded-md text-sm px-2.5 py-1.5 text-rail-text">
+          <select value={dept} onChange={(e) => setDept(e.target.value)} className="h-8 bg-rail-panel border border-rail-line rounded-md text-xs px-2.5 text-rail-text">
             <option value="">All departments</option>
             <option value="ENGINEERING">Engineering</option>
             <option value="S&T">S&T</option>
             <option value="TRACTION">Traction</option>
           </select>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="bg-rail-panel border border-rail-line rounded-md text-sm px-2.5 py-1.5 text-rail-text">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="h-8 bg-rail-panel border border-rail-line rounded-md text-xs px-2.5 text-rail-text">
             <option value="">All statuses</option>
             <option value="PENDING">Pending</option>
             <option value="OVERDUE">Overdue</option>
@@ -62,7 +62,8 @@ export default function Maintenance() {
       </div>
 
       <div className="rail-panel overflow-hidden">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-rail-muted border-b border-rail-line">
               <th className="px-4 py-2.5">Task</th>
@@ -118,6 +119,7 @@ export default function Maintenance() {
             ))}
           </tbody>
         </table>
+        </div>
         {loading && <p className="text-center text-xs text-rail-muted py-6">Loading tasks…</p>}
       </div>
 

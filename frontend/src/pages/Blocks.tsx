@@ -216,7 +216,8 @@ export default function Blocks() {
 
       {/* Block Plan Table */}
       <div className="rail-panel overflow-hidden">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-rail-muted border-b border-rail-line">
               <th className="px-4 py-2.5">Block ID</th>
@@ -299,6 +300,7 @@ export default function Blocks() {
             })}
           </tbody>
         </table>
+        </div>
         {loading && <p className="text-center text-xs text-rail-muted py-6">Loading block plan…</p>}
         {!loading && blocks.length === 0 && (
           <p className="text-center text-xs text-rail-muted py-6">No schedule yet — run AI optimization from the Dashboard or AI Recommendations page.</p>
